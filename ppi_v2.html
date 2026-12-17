@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة التقييم التربوي وبناء المشروع البيداغوجي الفردي (PPI / IEP) - النسخة المطورة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Tajawal', sans-serif; }
+    body { background-color: #f1f5f9; color: #0f172a; }
+    .tab-btn-active {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+    .ppi-tab-active {
+      background: linear-gradient(135deg, #047857 0%, #10b981 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    @media print {
+      .no-print { display: none !important; }
+      table, tr, td, th, .section-box, .avoid-break { page-break-inside: avoid !important; break-inside: avoid !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي الرسمي -->
+  <header class="bg-gradient-to-l from-slate-900 via-blue-950 to-slate-900 text-white shadow-xl border-b-4 border-amber-400 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-3">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3 text-center lg:text-right">
+          <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-2xl shadow-lg shrink-0">
+            🎓
+          </div>
+          <div>
+            <p class="text-xs sm:text-sm text-amber-300 font-black tracking-wide">المملكة المغربية • وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل</p>
+            <h1 class="text-lg sm:text-xl font-black tracking-tight">قاعة الموارد للتأهيل والدعم - مدرسة الشريف الإدريسي (طنجة أصيلة)</h1>
+            <p class="text-xs text-slate-300">منصة التقييم التربوي الشامل، تدبير المذكرة اليومية، وبناء المشروع البيداغوجي الفردي (PPI)</p>
+          </div>
+        </div>
+
+        <!-- أزرار النسخ الاحتياطي والتصدير -->
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button onclick="exportBackupJSON()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition shadow flex items-center gap-1.5" title="تحميل نسخة احتياطية كاملة (JSON)">
+            <span>💾</span><span>نسخة احتياطية</span>
+          </button>
+          <label class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition shadow flex items-center gap-1.5 cursor-pointer" title="استرجاع نسخة احتياطية (JSON)">
+            <span>📂</span><span>استيراد بيانات</span>
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+          <button onclick="exportStudentsCSV()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition shadow flex items-center gap-1.5" title="تصدير لائحة التلاميذ والنتائج إلى Excel/CSV">
+            <span>📊</span><span>تصدير Excel</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- شريط البحث واختيار التلميذ وإدارة الملفات -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white/10 backdrop-blur-md p-2.5 rounded-2xl border border-white/15">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <label for="student-selector" class="text-xs font-bold text-amber-300 px-1">المتعلم(ة):</label>
+          <input id="student-search-input" type="text" oninput="filterStudentSelector(this.value)" placeholder="🔍 بحث بالاسم أو مسار..." class="bg-slate-900/80 text-white placeholder-slate-400 text-xs font-bold rounded-xl px-3 py-2 border border-blue-400/30 focus:outline-none focus:ring-2 focus:ring-amber-400 w-44 sm:w-52" />
+          <select id="student-selector" onchange="switchStudent(this.value)" class="bg-slate-900 text-white text-sm font-bold rounded-xl px-3 py-2 border border-blue-400/40 focus:outline-none focus:ring-2 focus:ring-amber-400 min-w-[210px] flex-1 max-w-md">
+          </select>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openNewStudentModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition shadow flex items-center gap-1" title="إضافة تلميذ جديد">
+            <span>➕</span><span>تلميذ جديد</span>
+          </button>
+          <button onclick="deleteCurrentStudent()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-3 py-2 rounded-xl transition shadow flex items-center gap-1" title="حذف ملف التلميذ الحالي">
+            <span>🗑️</span><span>حذف</span>
+          </button>
+          <button onclick="syncDefaultStudents()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold px-3 py-2 rounded-xl transition shadow" title="تحديث لائحة الـ 23 تلميذاً">
+            🔄 لائحة (23)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- بطاقة المعلومات الإدارية والتربوية والطبية للتلميذ -->
+  <section class="max-w-7xl mx-auto w-full px-4 pt-4 no-print">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-100">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="bg-blue-100 text-blue-800 text-xs font-black px-2.5 py-1 rounded-lg">بطاقة الملف الإداري والتربوي والطبي</span>
+          <span id="badge-avs" class="text-xs font-bold px-2.5 py-1 rounded-lg"></span>
+          <span id="badge-attendance" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">الحضور: 0 | الغياب: 0</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span>المشرف التربوي: <strong class="text-slate-800">ذ. فيصل المرابطي</strong></span>
+          <span>•</span>
+          <span>السنة الدراسية: <strong class="text-slate-800">2026 / 2027</strong></span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">الاسم الكامل للتلميذ(ة)</label>
+          <input id="info-name" type="text" oninput="updateStudentField('name', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">رقم مسار (Massar)</label>
+          <input id="info-massar" type="text" oninput="updateStudentField('massar', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-mono font-bold text-blue-700 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">المؤسسة الدامجة</label>
+          <input id="info-school" type="text" oninput="updateStudentField('school', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">المستوى الدراسي</label>
+          <input id="info-grade" type="text" oninput="updateStudentField('grade', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">نوع الإعاقة / الاضطراب</label>
+          <input id="info-diagnosis" type="text" oninput="updateStudentField('diagnosis', this.value)" class="w-full bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 font-bold text-amber-900 focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">الدرجة</label>
+            <select id="info-severity" onchange="updateStudentField('severity', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 font-bold text-slate-800 text-xs focus:ring-2 focus:ring-blue-500">
+              <option value="خفيفة">خفيفة</option>
+              <option value="متوسطة">متوسطة</option>
+              <option value="متوسط">متوسط</option>
+              <option value="عميقة">عميقة</option>
+              <option value="غير محدد">غير محدد</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">الحاجة لـ AVS</label>
+            <select id="info-avs" onchange="updateStudentField('avs', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 font-bold text-slate-800 text-xs focus:ring-2 focus:ring-blue-500">
+              <option value="نعم">نعم</option>
+              <option value="لا">لا</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- شريط التنقل الرئيسي بين الأقسام -->
+  <nav class="max-w-7xl mx-auto w-full px-4 pt-4 no-print">
+    <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center gap-2">
+      <button onclick="switchMainTab('assessment')" id="nav-assessment" class="tab-btn-active px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2">
+        <span>📋</span><span>1. التقييم التربوي الشامل (قبلي / بعدي)</span>
+      </button>
+      <button onclick="switchMainTab('stats')" id="nav-stats" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2">
+        <span>📊</span><span>2. الإحصائيات والتمثيل</span>
+      </button>
+      <button onclick="switchMainTab('iep')" id="nav-iep" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2">
+        <span>🎯</span><span>3. الأهداف الإجرائية والتتبع</span>
+      </button>
+      <button onclick="switchMainTab('activities')" id="nav-activities" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2">
+        <span>🧩</span><span>4. مكتبة الأنشطة (90)</span>
+      </button>
+      <button onclick="switchMainTab('schedule')" id="nav-schedule" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2">
+        <span>📅</span><span>5. جدول الحصص والمذكرة اليومية</span>
+      </button>
+      <button onclick="switchMainTab('ppi')" id="nav-ppi" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-400 px-4 py-2.5 rounded-xl text-sm font-black transition flex items-center gap-2 mr-auto">
+        <span>📑</span><span>6. المشروع البيداغوجي الفردي (PPI)</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1">
+
+    <!-- القسم 1: التقييم التربوي الشامل (قبلي / بعدي) -->
+    <div id="tab-assessment" class="space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-black text-slate-800">بطاقة التقييم التربوي (سلم التنقيط: 0 - 1 - 2)</h2>
+            <p class="text-xs text-slate-500">0 = غير مكتسب (أولوية تدخل قصوى) | 1 = في طور الاكتساب (يحتاج دعماً) | 2 = مكتسب باستقلالية</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- مبدل التقييم القبلي / البعدي -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button onclick="setAssessmentPhase('pre')" id="phase-btn-pre" class="px-3 py-1.5 rounded-lg text-xs font-black bg-blue-700 text-white shadow transition">تشخيصي أولي (قبلي)</button>
+              <button onclick="setAssessmentPhase('post')" id="phase-btn-post" class="px-3 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:bg-slate-200 transition">تقييم نهائي (بعدي)</button>
+            </div>
+            <button onclick="printCurrentDomainReport()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+              <span>🖨️</span><span>طباعة هذا المجال</span>
+            </button>
+            <button onclick="fillSampleAssessment()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl transition">
+              ⚡ تعبئة تجريبية
+            </button>
+          </div>
+        </div>
+
+        <div id="domain-tabs-container" class="flex flex-wrap gap-2 mb-4"></div>
+        <div id="subaxis-tabs-container" class="hidden flex-wrap gap-2 mb-4 bg-blue-50/70 p-2.5 rounded-xl border border-blue-100"></div>
+
+        <div id="active-domain-header" class="bg-gradient-to-l from-slate-800 to-blue-900 text-white rounded-2xl p-4 mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <span id="active-domain-badge" class="text-xs bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-md">المجال</span>
+            <h3 id="active-domain-title" class="text-lg font-black mt-1">عنوان المجال</h3>
+            <p id="active-domain-desc" class="text-xs text-blue-200 mt-0.5">وصف المجال</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 text-center min-w-[120px]">
+              <div id="active-phase-label" class="text-xs text-blue-200">نسبة الإتقان (قبلي)</div>
+              <div id="active-domain-score" class="text-2xl font-black text-amber-300">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="indicators-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+
+    <!-- القسم 2: الإحصائيات والتمثيل البياني -->
+    <div id="tab-stats" class="hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">المعدل العام للتقييم الأولي</p>
+          <p id="stat-overall-pct" class="text-3xl font-black text-blue-700 mt-1">0%</p>
+          <p id="stat-overall-pts" class="text-xs text-slate-400 mt-1">0 من 0 نقطة</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-indigo-200 shadow-sm">
+          <p class="text-xs font-bold text-indigo-600">المعدل العام للتقييم البعدي</p>
+          <p id="stat-post-pct" class="text-3xl font-black text-indigo-700 mt-1">0%</p>
+          <p id="stat-growth-diff" class="text-xs font-bold text-emerald-600 mt-1">الفارق: +0%</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm">
+          <p class="text-xs font-bold text-emerald-600">مؤشرات مكتسبة (قبلي: درجة 2)</p>
+          <p id="stat-count-2" class="text-3xl font-black text-emerald-700 mt-1">0</p>
+          <p class="text-xs text-slate-400 mt-1">تمثل نقاط القوة لدى التلميذ</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-rose-200 shadow-sm">
+          <p class="text-xs font-bold text-rose-600">غير مكتسبة - أولوية قصوى (قبلي: 0)</p>
+          <p id="stat-count-0" class="text-3xl font-black text-rose-600 mt-1">0</p>
+          <p id="stat-count-1-sub" class="text-xs text-amber-600 font-bold mt-1">في طور الاكتساب (1): 0</p>
+        </div>
+      </div>
+
+      <!-- المخططات البيانية التفاعلية -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-black text-slate-800 mb-3 text-center">مقارنة الأداء بين التقييم القبلي والبعدي (رادار)</h3>
+          <div class="h-72 flex items-center justify-center">
+            <canvas id="domainsRadarChart"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-black text-slate-800 mb-3 text-center">تطور نسب الإتقان حسب المجالات الثمانية (%)</h3>
+          <div class="h-72 flex items-center justify-center">
+            <canvas id="domainsBarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <h3 class="text-base font-black text-slate-800 mb-4">تفصيل الأداء حسب المجالات التربوية الثمانية</h3>
+        <div id="stats-bars-container" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- القسم 3: الأهداف الإجرائية والتتبع -->
+    <div id="tab-iep" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-black text-slate-800">خطة التدخل الفردية والتتبع المرحلي (شهري / كل 3 أشهر)</h2>
+          <p class="text-xs text-slate-500">تُولد الأهداف تلقائياً من المؤشرات ذات الدرجة (0) و(1) في التقييم القبلي، وترتبط مباشرة بالمشروع البيداغوجي الفردي (PPI).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="iep-filter" onchange="renderIEPGoals()" class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+            <option value="all">جميع الأهداف المولدة (0 و 1)</option>
+            <option value="0">الأولوية القصوى فقط (درجة 0)</option>
+            <option value="1">قيد الاكتساب فقط (درجة 1)</option>
+          </select>
+          <button onclick="openCustomGoalModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">
+            ➕ إضافة هدف إجرائي خاص
+          </button>
+        </div>
+      </div>
+
+      <div id="iep-goals-container" class="space-y-3"></div>
+
+      <div class="bg-white rounded-2xl p-5 border-2 border-indigo-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-2.5 py-1 rounded-lg">التقويم المرحلي التجميعي</span>
+            <h3 class="text-base font-black text-slate-800 mt-1">سجل التتبع كل 3 أشهر (الدورة / الفترة الفصلية)</h3>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="switchQuarter('Q1')" id="q-btn-Q1" class="px-3 py-1.5 rounded-xl text-xs font-black bg-indigo-600 text-white">الفترة 1 (شتنبر - نونبر)</button>
+            <button onclick="switchQuarter('Q2')" id="q-btn-Q2" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700">الفترة 2 (دجنبر - فبراير)</button>
+            <button onclick="switchQuarter('Q3')" id="q-btn-Q3" class="px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700">الفترة 3 (مارس - ماي)</button>
+          </div>
+        </div>
+
+        <div class="flex justify-end mb-3">
+          <button onclick="autoSyncQuarterFromMonthlyAndJournal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+            <span>🔄</span><span>استيراد وتجميع الأهداف والأنشطة المنجزة تلقائياً</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الأهداف المنجزة والمهارات المشتغل عليها خلال الـ 3 أشهر:</label>
+            <textarea id="q-goals-text" rows="4" oninput="saveQuarterField('achievedGoals', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الحصيلة الدورية ومستوى التطور الملحوظ:</label>
+            <textarea id="q-summary-text" rows="4" oninput="saveQuarterField('summary', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">نسبة التحقق الإجمالية للفترة (%):</label>
+            <input id="q-progress-num" type="number" min="0" max="100" oninput="saveQuarterField('progressPct', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-black text-indigo-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">التوصيات التربوية للفترة الموالية:</label>
+            <input id="q-recs-text" type="text" oninput="saveQuarterField('recommendations', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- القسم 4: مكتبة الأنشطة (90) -->
+    <div id="tab-activities" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-black text-slate-800">مكتبة الأنشطة التربوية العلاجية (90 نشاطاً تطبيقياً)</h2>
+            <p class="text-xs text-slate-500">كل نشاط مزود ببطاقة تقنية بيداغوجية مفصلة ومرتبطة بموضوع النشاط.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setActivityFilterMode('priority')" id="btn-act-priority" class="bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow">
+              ⚡ مقترحة حسب أولوية التلميذ
+            </button>
+            <button onclick="setActivityFilterMode('all')" id="btn-act-all" class="bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl">
+              📚 جميع الأنشطة (90)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+          <input id="activity-search" type="text" oninput="renderActivitiesLibrary()" placeholder="🔍 ابحث بعنوان النشاط، الوسائل، أو الهدف..." class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          <select id="activity-domain-filter" onchange="renderActivitiesLibrary()" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-700">
+            <option value="all">جميع المجالات التربوية (9 محاور)</option>
+          </select>
+          <div class="bg-blue-50 text-blue-800 rounded-xl px-3.5 py-2 text-xs font-bold flex items-center justify-between">
+            <span>عدد الأنشطة المعروضة:</span>
+            <span id="activities-count-badge" class="text-base font-black">0</span>
+          </div>
+        </div>
+
+        <div id="activities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+
+    <!-- القسم 5: جدول الحصص والمذكرة اليومية -->
+    <div id="tab-schedule" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-lg font-black text-slate-800">جدول الحصص الأسبوعي - قاعة الموارد للتأهيل والدعم</h2>
+            <p class="text-xs text-slate-500">انقر على "📝 مذكرة الدرس" داخل أي مجموعة لتسجيل دروس التلاميذ.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openEditTimesModal()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold px-3 py-2 rounded-xl transition">
+              ⏰ تعديل التوقيت
+            </button>
+            <button onclick="printScheduleOnly()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">
+              🖨️ طباعة جدول الحصص مستقلاً
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full border-collapse border border-slate-300 text-xs text-center min-w-[850px]">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="border border-slate-400 p-2.5 w-36">التوقيت (صباح / مساء)</th>
+                <th class="border border-slate-400 p-2.5">الإثنين</th>
+                <th class="border border-slate-400 p-2.5">الثلاثاء</th>
+                <th class="border border-slate-400 p-2.5">الأربعاء</th>
+                <th class="border border-slate-400 p-2.5">الخميس</th>
+                <th class="border border-slate-400 p-2.5">الجمعة</th>
+                <th class="border border-slate-400 p-2.5 w-28">السبت</th>
+              </tr>
+            </thead>
+            <tbody id="weekly-schedule-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="text-base font-black text-slate-800">سجل المذكرة اليومية الموحدة للمجموعات (Cahier Journal)</h3>
+            <p class="text-xs text-slate-500">يمكنك تعديل أو حذف أي مذكرة يومية مباشرة، وتُغذّي تلقائياً المشروع البيداغوجي الفردي (PPI) وسجل الحضور والغياب.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="journal-group-filter" onchange="renderDailyJournalList()" class="bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700">
+              <option value="all">جميع المجموعات</option>
+              <option value="المجموعة 1">المجموعة 1</option>
+              <option value="المجموعة 2">المجموعة 2</option>
+              <option value="المجموعة 3">المجموعة 3</option>
+              <option value="المجموعة 4">المجموعة 4</option>
+              <option value="المجموعة 5">المجموعة 5</option>
+              <option value="المجموعة 6">المجموعة 6</option>
+              <option value="المجموعة 7">المجموعة 7</option>
+            </select>
+            <button onclick="printDailyJournalOnly()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">
+              🖨️ طباعة المذكرة اليومية مستقلة
+            </button>
+          </div>
+        </div>
+
+        <div id="daily-journal-list" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- القسم 6: المشروع البيداغوجي الفردي (PPI) -->
+    <div id="tab-ppi" class="hidden space-y-5">
+      <div class="bg-gradient-to-l from-emerald-950 via-teal-900 to-slate-900 text-white rounded-3xl p-6 shadow-lg border-2 border-emerald-400/50">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span class="bg-emerald-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full">وثيقة التتبع التربوي الشامل (PPI)</span>
+              <span class="bg-white/15 text-emerald-200 text-xs font-bold px-3 py-1 rounded-full">متزامن تلقائياً مع التقييم والمذكرة اليومية والتتبع المرحلي</span>
+            </div>
+            <h2 class="text-2xl font-black">المشروع البيداغوجي الفردي للمتعلم(ة): <span id="ppi-header-name" class="text-amber-300">...</span></h2>
+            <p class="text-xs text-emerald-100 mt-1">يجمع هذا الفضاء كافة المعطيات التشخيصية، المقارنة القبلية/البعدية، الأهداف الإجرائية، الأنشطة المنجزة، وسجل الحضور والغياب مع إمكانية التعديل والطباعة الرسمية.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button onclick="regenerateSmartPPIInsights(true)" class="bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-black px-4 py-3 rounded-2xl shadow-lg transition flex items-center gap-1.5">
+              <span>✨</span><span>تحديث التحليل الذكي</span>
+            </button>
+            <button onclick="printFullPPIProject()" class="bg-white hover:bg-emerald-50 text-emerald-950 text-xs font-black px-4 py-3 rounded-2xl shadow-lg transition flex items-center gap-1.5">
+              <span>🖨️</span><span>طباعة المشروع البيداغوجي (PDF)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 border-t-4 border-emerald-500 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-black text-emerald-800 flex items-center gap-1.5"><span>💪</span><span>نقاط القوة (المكتسبة)</span></h3>
+            <span id="ppi-strengths-count" class="bg-emerald-100 text-emerald-800 text-xs font-black px-2 py-0.5 rounded-lg">0</span>
+          </div>
+          <div id="ppi-strengths-list" class="text-xs text-slate-700 space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border-t-4 border-rose-500 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-sm font-black text-rose-800 flex items-center gap-1.5"><span>🎯</span><span>نقاط الضعف وأولويات التدخل</span></h3>
+            <span id="ppi-weaknesses-count" class="bg-rose-100 text-rose-800 text-xs font-black px-2 py-0.5 rounded-lg">0</span>
+          </div>
+          <div id="ppi-weaknesses-list" class="text-xs text-slate-700 space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border-t-4 border-blue-600 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-black text-blue-900 flex items-center gap-1.5 mb-3"><span>📈</span><span>مؤشرات التحسن والتطور والحضور</span></h3>
+            <div class="grid grid-cols-2 gap-2 text-center mb-3">
+              <div class="bg-blue-50 rounded-xl p-2">
+                <div class="text-[11px] text-blue-600 font-bold">قبلي / بعدي</div>
+                <div id="ppi-kpi-initial" class="text-base font-black text-blue-900">0% / 0%</div>
+              </div>
+              <div class="bg-emerald-50 rounded-xl p-2">
+                <div class="text-[11px] text-emerald-600 font-bold">الحضور / الغياب</div>
+                <div id="ppi-kpi-sessions" class="text-base font-black text-emerald-800">0 / 0</div>
+              </div>
+              <div class="bg-amber-50 rounded-xl p-2">
+                <div class="text-[11px] text-amber-700 font-bold">الأهداف المتقنة</div>
+                <div id="ppi-kpi-mastered" class="text-base font-black text-amber-800">0 / 0</div>
+              </div>
+              <div class="bg-indigo-50 rounded-xl p-2">
+                <div class="text-[11px] text-indigo-600 font-bold">مؤشر التطور</div>
+                <div id="ppi-kpi-growth" class="text-base font-black text-indigo-800">+0%</div>
+              </div>
+            </div>
+          </div>
+          <div id="ppi-growth-badge" class="text-xs font-bold text-center bg-slate-100 text-slate-700 py-1.5 px-3 rounded-xl">
+            في انتظار تسجيل الحصص والتتبع
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-slate-100">
+          <div>
+            <h3 class="text-base font-black text-slate-800">التتبع التراكمي للأنشطة المنجزة (أسبوعياً • شهرياً • كل 3 أشهر)</h3>
+          </div>
+          <span id="ppi-activities-total-badge" class="bg-blue-100 text-blue-800 text-xs font-black px-3 py-1 rounded-xl">0 نشاط منجز</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <h4 class="text-xs font-black text-slate-800 mb-2 flex items-center gap-1.5"><span>📅</span><span>الحصص والأنشطة المنجزة أسبوعياً (من المذكرة اليومية):</span></h4>
+            <div id="ppi-weekly-journal-feed" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar text-xs"></div>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <h4 class="text-xs font-black text-slate-800 mb-2 flex items-center gap-1.5"><span>🗓️</span><span>حصيلة التتبع الشهري والفصلي (كل 3 أشهر):</span></h4>
+            <div id="ppi-quarterly-feed" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border-2 border-emerald-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2 border-b border-slate-100">
+          <div>
+            <h3 class="text-base font-black text-emerald-950">الخلاصات، مؤشرات التحسن، والتوصيات التربوية</h3>
+          </div>
+          <button onclick="regenerateSmartPPIInsights(true)" class="text-xs font-bold text-emerald-700 hover:text-emerald-900 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+            🔄 إعادة التوليد الذكي
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1.5">1. تحليل مؤشرات التحسن والتطور الملحوظ:</label>
+            <textarea id="ppi-edit-improvement" rows="4" oninput="savePPIField('improvementIndicators', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm leading-relaxed focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1.5">2. الخلاصة التربوية الإجمالية للمشروع البيداغوجي:</label>
+            <textarea id="ppi-edit-conclusions" rows="4" oninput="savePPIField('conclusions', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm leading-relaxed focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1.5">3. التوصيات التربوية لقاعة الموارد والفصل الدامج:</label>
+            <textarea id="ppi-edit-teacher-recs" rows="4" oninput="savePPIField('teacherRecommendations', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm leading-relaxed focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-black text-slate-700 mb-1.5">4. التوصيات الموجهة للأسرة ومرافق الحياة المدرسية (AVS):</label>
+            <textarea id="ppi-edit-family-recs" rows="4" oninput="savePPIField('familyRecommendations', this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm leading-relaxed focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- النوافذ الحوارية (Modals) -->
+  <div id="activity-card-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-l from-blue-900 to-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="modal-act-domain" class="text-xs bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-md">المجال</span>
+          <h3 id="modal-act-title" class="text-lg font-black mt-1">عنوان النشاط</h3>
+        </div>
+        <button onclick="closeModal('activity-card-modal')" class="text-white/80 hover:text-white text-2xl font-bold px-2">&times;</button>
+      </div>
+      <div id="modal-act-body" class="p-6 overflow-y-auto custom-scrollbar space-y-4 text-sm"></div>
+      <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex items-center justify-between">
+        <button onclick="printCurrentActivityCard()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow">
+          🖨️ طباعة البطاقة التقنية للنشاط
+        </button>
+        <button onclick="closeModal('activity-card-modal')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="journal-entry-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-l from-slate-900 to-blue-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-xs bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-md">إعداد / تعديل مذكرة الدرس اليومية</span>
+          <h3 id="journal-modal-title" class="text-lg font-black mt-1">المجموعة - اليوم والحصة</h3>
+        </div>
+        <button onclick="closeModal('journal-entry-modal')" class="text-white/80 hover:text-white text-2xl font-bold px-2">&times;</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto custom-scrollbar space-y-4">
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-xs font-black text-blue-950">تاريخ الحصة:</label>
+            <input id="journal-date-input" type="date" class="bg-white border border-blue-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-800" />
+          </div>
+          <button onclick="applyCurrentStudentLessonToAllGroup()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-4 py-2 rounded-xl shadow transition flex items-center gap-1.5">
+            <span>👥</span><span>تطبيق نفس هذا الدرس على جميع تلاميذ المجموعة</span>
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-2">اختر التلميذ(ة) لإعداد درسه أو معاينته:</label>
+          <div id="journal-students-pills" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200">
+            <h4 class="text-sm font-black text-slate-800">بطاقة درس المتعلم(ة): <span id="journal-active-student-name" class="text-blue-700">...</span></h4>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-bold text-slate-600">الوضعية:</label>
+              <select id="journal-student-status" onchange="saveCurrentJournalDraftField('status', this.value)" class="bg-white border border-slate-300 rounded-xl px-3 py-1 text-xs font-bold">
+                <option value="حاضر">✅ حاضر(ة)</option>
+                <option value="غائب">❌ غائب(ة)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">1. المجال / المحور التربوي المستهدف:</label>
+              <select id="journal-domain-select" onchange="onJournalDomainChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">2. النشاط العلاجي:</label>
+              <select id="journal-activity-select" onchange="onJournalActivityChange(this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-blue-900"></select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">3. الهدف الإجرائي للحصة:</label>
+            <input id="journal-goal-input" type="text" oninput="saveCurrentJournalDraftField('goal', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">4. سير الدرس والمراحل البيداغوجية المنجزة:</label>
+            <textarea id="journal-steps-input" rows="3" oninput="saveCurrentJournalDraftField('steps', this.value)" class="w-full bg-white border border-slate-300 rounded-xl p-3 text-xs"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">5. التقويم التكويني وملاحظات حول تفاعل التلميذ(ة):</label>
+            <input id="journal-eval-input" type="text" oninput="saveCurrentJournalDraftField('evaluation', this.value)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 px-6 py-3.5 border-t border-slate-200 flex items-center justify-between">
+        <button onclick="saveGroupJournalEntry()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-5 py-2.5 rounded-xl shadow transition">
+          💾 حفظ المذكرة الموحدة للمجموعة
+        </button>
+        <button onclick="closeModal('journal-entry-modal')" class="bg-slate-300 hover:bg-slate-400 text-slate-800 text-xs font-bold px-4 py-2.5 rounded-xl">
+          إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-slot-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="edit-slot-title" class="text-base font-black">تعديل الحصة والمجموعة</h3>
+        <button onclick="closeModal('edit-slot-modal')" class="text-white/80 hover:text-white text-2xl">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">اسم المجموعة / النشاط (اتركه فارغاً لإفراغ الخانة):</label>
+          <input id="slot-group-name" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">إضافة تلميذ(ة) من اللائحة:</label>
+          <div class="flex gap-2">
+            <select id="slot-add-student-select" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold"></select>
+            <button onclick="addStudentToCurrentSlot()" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl">➕ إضافة</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">تلاميذ المجموعة (انقر للحذف):</label>
+          <div id="slot-students-list" class="flex flex-wrap gap-1.5 min-h-[40px] bg-slate-50 p-2.5 rounded-xl border border-slate-200"></div>
+        </div>
+      </div>
+      <div class="bg-slate-100 px-5 py-3 flex justify-end gap-2">
+        <button onclick="saveEditedSlot()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">حفظ التعديلات</button>
+        <button onclick="closeModal('edit-slot-modal')" class="bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit-times-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-black">تعديل التوقيت الزمني للحصص</h3>
+        <button onclick="closeModal('edit-times-modal')" class="text-white/80 hover:text-white text-2xl">&times;</button>
+      </div>
+      <div id="edit-times-fields" class="p-5 space-y-3 text-xs"></div>
+      <div class="bg-slate-100 px-5 py-3 flex justify-end gap-2">
+        <button onclick="saveScheduleTimes()" class="bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl">حفظ التوقيت</button>
+        <button onclick="closeModal('edit-times-modal')" class="bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="custom-goal-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="bg-blue-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 id="custom-goal-modal-title" class="text-base font-black">إضافة / تعديل هدف إجرائي مخصص</h3>
+        <button onclick="closeModal('custom-goal-modal')" class="text-white/80 hover:text-white text-2xl">&times;</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">المجال التربوي:</label>
+          <select id="custom-goal-domain" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold"></select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">صياغة الهدف الإجرائي القابل للقياس:</label>
+          <input id="custom-goal-text" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold" placeholder="أن يتمكن المتعلم(ة) من..." />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الوسائل الديداكتيكية ومعيار الإتقان:</label>
+          <input id="custom-goal-means" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" placeholder="بطاقات مصورة، مجسمات - بنسبة نجاح 80%" />
+        </div>
+      </div>
+      <div class="bg-slate-100 px-5 py-3 flex justify-end gap-2">
+        <button onclick="saveCustomGoal()" class="bg-blue-600 text-white text-xs font-bold px-4 py-2 rounded-xl">حفظ الهدف</button>
+        <button onclick="closeModal('custom-goal-modal')" class="bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="new-student-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="bg-emerald-900 text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="text-base font-black">إضافة ملف تلميذ(ة) جديد</h3>
+        <button onclick="closeModal('new-student-modal')" class="text-white/80 hover:text-white text-2xl">&times;</button>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الاسم الكامل:</label>
+          <input id="new-st-name" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">رقم مسار:</label>
+          <input id="new-st-massar" type="text" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-mono" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">المؤسسة الدامجة:</label>
+          <input id="new-st-school" type="text" value="الشريف الإدريسي" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">المستوى الدراسي:</label>
+          <input id="new-st-grade" type="text" value="الثالث" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">نوع الإعاقة / الاضطراب:</label>
+          <input id="new-st-diagnosis" type="text" value="اضطراب طيف التوحد" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">الدرجة / AVS:</label>
+          <div class="flex gap-2">
+            <select id="new-st-severity" class="w-1/2 bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 font-bold">
+              <option value="خفيفة">خفيفة</option>
+              <option value="متوسطة" selected>متوسطة</option>
+              <option value="غير محدد">غير محدد</option>
+            </select>
+            <select id="new-st-avs" class="w-1/2 bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 font-bold">
+              <option value="نعم">AVS: نعم</option>
+              <option value="لا">AVS: لا</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="bg-slate-100 px-5 py-3 flex justify-end gap-2">
+        <button onclick="createNewStudent()" class="bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-xl">إنشاء الملف</button>
+        <button onclick="closeModal('new-student-modal')" class="bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-xl">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار عائم (Toast) -->
+  <div id="toast-box" class="hidden fixed bottom-5 left-5 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-2xl border border-amber-400 flex items-center gap-2">
+    <span>✅</span>
+    <span id="toast-message">تم الحفظ بنجاح</span>
+  </div>
+
+  <script>
+    const OFFICIAL_MINISTRY_HEADER = 'المملكة المغربية • وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل';
+
+    const DEFAULT_STUDENTS = [
+      { id: 'st_1', name: 'واريلي أنس', massar: 'A239052866', school: 'الشريف الإدريسي', grade: 'الرابع', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'نعم' },
+      { id: 'st_2', name: 'الصنهاجي محمد ياسين', massar: 'A187901052', school: 'الشريف الإدريسي', grade: 'السادس', diagnosis: 'بصرية متوسطة متطورة - ذهنية متوسطة متطورة', severity: 'متوسطة', avs: 'لا' },
+      { id: 'st_3', name: 'أكرم بنعيسى', massar: 'A245020020', school: 'م. الفتح', grade: 'الثاني', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'نعم' },
+      { id: 'st_4', name: 'أحمد المجدوب', massar: 'A266050857', school: 'عبد الرحيم بوعبيد', grade: 'الأول', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'نعم' },
+      { id: 'st_5', name: 'لحوت أيوب', massar: 'A222011349', school: 'ابن زهر الابتدائية', grade: 'الخامس', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'نعم' },
+      { id: 'st_6', name: 'خايف الله زكرياء', massar: 'A213056036', school: 'المسناوي', grade: 'السادس', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'نعم' },
+      { id: 'st_7', name: 'الزومي ياسين', massar: 'A197011234', school: 'مدرسة عبد الله إبراهيم الابتدائية', grade: 'الرابع', diagnosis: 'اضطراب طيف التوحد', severity: 'خفيفة', avs: 'نعم' },
+      { id: 'st_8', name: 'العزوزي أبرار', massar: 'A225070861', school: 'الشريف الإدريسي', grade: 'الثاني', diagnosis: 'اضطراب التعلم', severity: 'غير محدد', avs: 'لا' },
+      { id: 'st_9', name: 'الفجي حمزة', massar: 'A212060909', school: 'الشريف الإدريسي', grade: 'الخامس', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'نعم' },
+      { id: 'st_10', name: 'الشطايبي إنصاف', massar: 'A234120771', school: 'الشريف الإدريسي', grade: 'الثالث', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'نعم' },
+      { id: 'st_11', name: 'بن عبد الله وسيم', massar: 'A2400175776', school: 'الشريف الإدريسي', grade: 'الثالث', diagnosis: 'إعاقة ذهنية', severity: 'خفيفة', avs: 'لا' },
+      { id: 'st_12', name: 'أفيلال الطريبق صابر', massar: 'A212042074', school: 'الشريف الإدريسي', grade: 'السادس', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'نعم' },
+      { id: 'st_13', name: 'بوليفة أيمن', massar: 'A228093364', school: 'الشريف الإدريسي', grade: 'الثالث', diagnosis: 'فرط الحركة + صعوبة التعلم', severity: 'متوسطة', avs: 'لا' },
+      { id: 'st_14', name: 'خلنجي عبد الله', massar: 'A253025761', school: 'الشريف الإدريسي', grade: 'الثاني', diagnosis: '(الصرع) اضطراب التعلم', severity: 'غير محدد', avs: 'نعم' },
+      { id: 'st_15', name: 'الزبير سلمى', massar: 'A192072028', school: 'الشريف الإدريسي', grade: 'السادس', diagnosis: 'اضطراب التعلم (تأخر النمو)', severity: 'غير محدد', avs: 'لا' },
+      { id: 'st_16', name: 'الزبير مريم', massar: 'A216060897', school: 'الشريف الإدريسي', grade: 'الثاني', diagnosis: 'اضطراب التعلم (تأخر النمو)', severity: 'غير محدد', avs: 'لا' },
+      { id: 'st_17', name: 'عبو سليمان', massar: 'A246009868', school: 'ابن سعيد المغربي', grade: 'الثالث', diagnosis: 'اضطراب طيف التوحد', severity: 'خفيفة', avs: 'لا' },
+      { id: 'st_18', name: 'لكبير أيوب', massar: 'A206085212', school: 'مدرسة النصيري', grade: 'الرابع', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'لا' },
+      { id: 'st_19', name: 'آدم بنعمر', massar: 'A245061966', school: 'مدرسة الشريف الإدريسي', grade: 'الأول', diagnosis: 'اضطراب التعلم', severity: 'متوسط', avs: 'لا' },
+      { id: 'st_20', name: 'دواس أمال', massar: 'A232100318', school: 'مدرسة عبد الكريم الخطيب', grade: 'الأول', diagnosis: 'اضطراب طيف التوحد', severity: 'خفيفة', avs: 'نعم' },
+      { id: 'st_21', name: 'شتوان حذيفة', massar: 'A227032031', school: 'الشريف الإدريسي', grade: 'الرابع', diagnosis: 'اضطراب التعلم', severity: 'متوسطة', avs: 'لا' },
+      { id: 'st_22', name: 'يوسف مبروك', massar: 'A254035950', school: 'مدرسة المنار', grade: 'الثاني', diagnosis: 'اضطراب طيف التوحد', severity: 'متوسطة', avs: 'نعم' },
+      { id: 'st_23', name: 'بوذن آلاء', massar: 'A201120846', school: 'الشريف الإدريسي', grade: 'السادس', diagnosis: 'اضطراب طيف التوحد', severity: 'خفيفة', avs: 'لا' }
+    ];
+
+    const ASSESSMENT_DOMAINS = [
+      { id: 'D1', title: 'التواصل واللغة', desc: 'الفهم الاستقبالي، التواصل غير اللفظي، والتعبير الشفهي الوظيفي.', indicators: ['يستجيب عند مناداته باسمه بالتفات الرأس أو التواصل البصري.','ينفذ التعليمات البسيطة المكونة من خطوة واحدة (أعطني، اجلس، افتح).','يشير بإصبعه لطلب الأشياء المرغوبة أو لفت الانتباه المشترك.','يتعرف على صور وأسماء الأشياء المألوفة في محيطه المدرسي والأسري.','يستعمل كلمات مفردة أو بطاقات تواصل (PECS) للتعبير عن حاجاته.','ينفذ تعليمات مركبة من خطوتين متتاليتين.','يجيب عن أسئلة بسيطة (من؟ ماذا؟ أين؟) بجمل قصيرة مفهومة.','يشارك في حوار بسيط مع الحفاظ على تبادل الأدوار.'] },
+      { id: 'D2', title: 'المهارات المعرفية والانتباه', desc: 'الانتباه المشترك، التركيز، الذاكرة العاملة، وحل المشكلات البسيطة.', indicators: ['يحافظ على الانتباه البصري في نشاط موجه لمدة 5 دقائق على الأقل.','يكمل بازل (أحجية) مكوناً من 4 إلى 8 قطع مترابطة.','يتذكر مكان إخفاء شيء مألوف (ثبات الموضوع والذاكرة القصيرة).','يتعرف على الوظيفة الأساسية للأدوات اليومية (ملعقة، مقص، قلم).','يكتشف العنصر الدخيل ضمن مجموعة من 4 صور متجانسة.','يرتب تسلسلاً زمنياً لـ 3 أحداث يومية مصورة (بداية، وسط، نهاية).','يستمر في إنجاز مهمة تعليمية حتى نهايتها دون تشتت مفرط.','يحل مشكلات عملية بسيطة (استعمال كرسي للوصول لشيء مرتفع).'] },
+      { id: 'D3', title: 'المهارات ما قبل الأكاديمية', desc: 'المطابقة، الفرز والتصنيف، المفاهيم المكانية والكمية، والتمييز البصري والسمعي.', indicators: ['يطابق الأشياء المتماثلة (مجسم بمجسم، وصورة بصورة مطابقة لها).','يفرز ويصنف الأشياء حسب خاصية واحدة (اللون، الشكل، أو الحجم).','يميز الألوان الأساسية (أحمر، أزرق، أصفر، أخضر) ويسميها أو يشير إليها.','يتعرف على الأشكال الهندسية الأولية (دائرة، مربع، مثلث) ويميز بينها.','يفهم المفاهيم المكانية الأساسية (فوق/تحت، داخل/خارج، أمام/وراء).','يميز المفاهيم الكمية ومفاهيم القياس الأولية (كبير/صغير، طويل/قصير، كثير/قليل).','يميز بصرياً بين الأشكال المتشابهة والمختلفة ويستخرج الفروق البسيطة.','يميز سمعياً بين الأصوات المألوفة في البيئة ويحدد مصدر الصوت واتجاهه.','يتتبع المسارات والخطوط المتنوعة (عمودية، أفقية، مائلة، متعرجة) بالسبابة ثم بالقلم.','يربط بين النقط لتكوين أشكال أولية مع التحكم في نقطة البداية والنهاية.'] },
+      { id: 'D4', title: 'الحركية الدقيقة والتآزر', desc: 'التحكم في عضلات اليد والأصابع والتآزر البصري الحركي.', indicators: ['يمسك المكعبات الصغيرة ويبني برجاً من 6 مكعبات بتوازن.','يستعمل الكماشة الإبهامية السبّابية لالتقاط الخرز أو الحبوب الصغيرة.','يدخل الخرز الكبير في خيط باستعمال كلتا اليدين بتناسق.','يمسك القلم بالقبضة الثلاثية الصحيحة وبضغط مناسب على الورقة.','يلون داخل إطار شكل هندسي دون الخروج المفرط عن الحدود.','يستعمل المقص لقص شريط ورقي مستقيم بشكل آمن.','يفك ويركب الأغطية اللولبية والأزرار الكبيرة.','ينقل الماء أو الحبوب بالملعقة من إناء إلى آخر دون سكب.'] },
+      { id: 'D5', title: 'الحركية الكبرى والتوازن', desc: 'التوازن الجسدي، التنسيق الحركي العام، والوعي بالجسم في الفضاء.', indicators: ['يمشي بخط مستقيم مع الحفاظ على توازن الجسم.','يصعد وينزل الدرج بالتناوب مع الاستناد الخفيف أو بدونه.','يقفز بكلتا القدمين في المكان وإلى الأمام.','يركل كرة ثابتة باتجاه هدف محدد.','يمسك كرة متوسطة الحجم بكلتا اليدين من مسافة مترين.','يقف على قدم واحدة لمدة 3 إلى 5 ثوانٍ.','يقلد حركات جسمية كبرى (رفع اليدين، التصفيق، الانحناء).','يتنقل في فضاء القسم أو الساحة دون الاصطدام بالأثاث.'] },
+      { id: 'D6', title: 'الاستقلالية الذاتية', desc: 'الاعتماد على النفس في النظافة، التغذية، اللباس، وتنظيم الأدوات.', indicators: ['يغسل يديه ويجففهما بالمنشفة وفق الخطوات الصحيحة.','يستعمل المرفق الصحي باستقلالية ويطلب الإذن عند الحاجة.','يتناول وجبته الغذائية باستعمال الملعقة والكأس بنظافة.','يرتدي ويخلع معطفه أو حذاءه بمساعدة بسيطة أو باستقلالية.','يرتب أدواته المدرسية داخل محفظته بعد انتهاء الحصة.','يحافظ على نظافة هندامه ومكانه داخل قاعة الموارد.','يتعرف على ممتلكاته الشخصية ويميزها عن أغراض زملائه.','يحترم قواعد السلامة داخل المدرسة ويتجنب المخاطر.'] },
+      { id: 'D7', title: 'التفاعل الاجتماعي والسلوك', desc: 'الاندماج مع الأقران، ضبط الانفعالات، واحترام قواعد القسم.', indicators: ['يجلس بهدوء في مقعده أثناء الأنشطة الجماعية والفردية.','يحترم دوره أثناء اللعب أو الإجابة في المجموعة.','يتقبل الانتقال من نشاط إلى آخر دون نوبات غضب أو رفض حاد.','يستجيب للتحية ويبادر بالتفاعل الإيجابي مع الراشدين والأقران.','يشارك الأدوات واللعب مع زملائه في المجموعة.','يعبر عن مشاعره (فرح، حزن، غضب) بطريقة مقبولة.','يلتزم بقواعد العمل داخل قاعة الموارد (الهدوء، الاستئذان).','يشارك في نشاط جماعي صغير تحت إشراف الأستاذ.'] },
+      {
+        id: 'D8', title: 'المهارات الأكاديمية الوظيفية', desc: 'القراءة والكتابة باللغة العربية، الرياضيات الوظيفية، واللغة الفرنسية.', hasSubAxes: true,
+        subAxes: [
+          { id: 'D8-AR-READ', title: 'القراءة (العربية)', indicators: ['يميز الحروف الهجائية الأساسية بصرياً وسمعياً.','يربط الحرف بالحركات القصيرة (الفتحة، الضمة، الكسرة).','يقرأ مقاطع صوتية ثنائية وثلاثية بشكل سليم.','يقرأ كلمات مألوفة مكونة من مقطعين أو ثلاثة مقاطع.','يربط الكلمة المقروءة بالصورة الدالة عليها.','يقرأ جملة قصيرة من كلمتين إلى ثلاث كلمات.','يفهم المعنى العام لجملة قصيرة ويجيب عن سؤال حولها.','يقرأ نصاً قصيراً وظيفياً بطلاقة نسبية.'] },
+          { id: 'D8-AR-WRITE', title: 'الكتابة والإملاء (العربية)', indicators: ['يكتب الحروف الهجائية وفق المسار الصحيح وعلى السطر.','ينسخ مقاطع وكلمات بسيطة بخط مقروء.','يكتب اسمه الشخصي والعائلي غيباً.','يربط الحروف لتكوين كلمات بسيطة ذات معنى.','يكتب كلمات مألوفة إملاءً منظورًا ثم غير منظور.','يرتب كلمات مبعثرة لتكوين جملة مفيدة ويكتبها.','يحترم علامات الترقيم الأساسية والمسافات بين الكلمات.','يعبر كتابياً بجملة بسيطة عن صورة معروضة.'] },
+          { id: 'D8-MATH', title: 'الحساب والرياضيات الوظيفية', indicators: ['يعد شفهياً من 1 إلى 20 بالترتيب الصحيح.','يربط العدد بالكمية المناسبة له (التناظر الأحادي).','يقرأ ويكتب الأعداد من 0 إلى 50.','يقارن بين عددين باستعمال الرموز (< ، > ، =).','ينجز عمليات الجمع البسيط بدون احتفاظ باستعمال المحسوس ثم مجرداً.','ينجز عمليات الطرح البسيط ضمن نطاق الأعداد المدروسة.','يتعرف على القطع النقدية والأوراق المالية ويستعملها في وضعيات شراء.','يقرأ الساعة التامة ونصف الساعة ويربطها بالأنشطة اليومية.'] },
+          { id: 'D8-FR', title: 'Langue Française (الفرنسية)', isFrench: true, indicators: ['Comprend et exécute des consignes simples en classe (assieds-toi, écoute, regarde).','Nomme et reconnaît le vocabulaire de base (école, famille, couleurs, animaux).','Se présente oralement en utilisant des phrases courtes (Je m’appelle..., J’ai... ans).','Reconnaît et nomme les lettres de l’alphabet en majuscule et en minuscule.','Associe les graphèmes simples aux phonèmes correspondants (voyelles et consonnes).','Lit des syllabes simples (CV : ma, pa, li, to) de manière fluide.','Lit des mots familiers illustrés et les associe à l’image correspondante.','Copie des lettres et des mots simples en respectant l’interligne.','Écrit sous la dictée des syllabes et des mots simples déjà étudiés.','Lit et comprend une phrase courte (sujet + verbe + complément) accompagnée d’une image.'] }
+        ]
+      }
+    ];
+
+    function buildActivitiesDatabase() {
+      const catalog = [
+        { domainId: 'D1', title: 'لعبة الصندوق السحري وتسمية الأشياء', tools: 'صندوق معتم، 8 مجسمات مألوفة', prep: 'وضع المجسمات داخل الصندوق السحري وجذب انتباه المتعلم.', model: 'يدخل الأستاذ يده، يستخرج التفاحة، ينطق اسمها بوضوح.', guided: 'يدخل المتعلم يده ويساعده الأستاذ بالتلقين اللفظي الجزئي.', indep: 'يستخرج المتعلم 4 مجسمات ويسمي كلاً منها تلقائياً.', eval: 'تسمية 4 من أصل 5 مجسمات بشكل صحيح.' },
+        { domainId: 'D1', title: 'لوحة التواصل المصورة لطلب الحاجات (PECS)', tools: 'حامل بطاقات التواصل، صور (ماء، قلم، مرحاض، استراحة)', prep: 'وضع المعزز المفضل أمام المتعلم مع البطاقة المطابقة.', model: 'يضع الأستاذ البطاقة في يد المتعلم ويوجهها نحو المعزز.', guided: 'ينتظر الأستاذ مبادرة المتعلم لتسليم البطاقة.', indep: 'يختار المتعلم البطاقة المناسبة من بين 3 بطاقات.', eval: 'استخدام البطاقة للطلب الوظيفي 3 مرات خلال الحصة.' },
+        { domainId: 'D1', title: 'قطار التعليمات البسيطة والمركبة', tools: 'سلة، كرة، كتاب، كرسي', prep: 'تهيئة فضاء الحركة وتوضيح قواعد اللعبة.', model: 'ينفذ الأستاذ تعليمة من خطوتين: "خذ الكرة وضعها داخل السلة".', guided: 'يعطي الأستاذ التعليمة خطوة بخطوة مع إشارة بصرية.', indep: 'ينفذ المتعلم تعليمة مركبة من خطوتين بمفرده.', eval: 'تنفيذ 3 تعليمات مركبة بنجاح.' },
+        { domainId: 'D1', title: 'من أين يأتي الصوت؟ (الانتباه المشترك)', tools: 'جرس صغير، صفارة، دمية ناطقة', prep: 'إجلاس المتعلم في وضعية مريحة وتنبيهه بصرياً.', model: 'يرن الأستاذ الجرس على اليمين ثم يلتفت نحوه.', guided: 'يصدر الأستاذ الصوت من زاوية مختلفة ويوجه نظر المتعلم.', indep: 'يلتفت المتعلم تلقائياً نحو مصدر الصوت ويشير إليه.', eval: 'الاستجابة الصحيحة لـ 4 منبهات سمعية.' },
+        { domainId: 'D1', title: 'مسرح الدمى للحوار وتبادل الأدوار', tools: 'دميتان لليد، بطاقات تحية', prep: 'تقديم الدميتين للمتعلم بصوت مرح.', model: 'يحرك الأستاذ الدميتين في حوار قصير.', guided: 'يلبس المتعلم دمية ويجيب عن أسئلة دمية الأستاذ.', indep: 'يدير المتعلم حواراً من 3 جمل متبادلة.', eval: 'الالتزام بتبادل الأدوار والإجابة عن 3 أسئلة.' },
+        { domainId: 'D1', title: 'ألبوم صور العائلة والمدرسة', tools: 'صور أفراد الأسرة ومرافق المدرسة', prep: 'عرض الغلاف الملون للألبوم وطرح سؤال استكشافي.', model: 'يشير الأستاذ لصورة القسم ويسميها بوضوح.', guided: 'يطلب الأستاذ الإشارة إلى صورة محددة وتسميتها.', indep: 'يتصفح المتعلم الألبوم ويسمي 5 صور.', eval: 'التعرف اللفظي الصحيح على 80% من الصور.' },
+        { domainId: 'D1', title: 'لعبة الأسئلة الثلاثة (من؟ ماذا؟ أين؟)', tools: 'صور مواقف يومية', prep: 'عرض صورة كبيرة واضحة المعالم.', model: 'يسأل الأستاذ ويجيب مشيراً للصورة.', guided: 'يطرح الأستاذ الأسئلة الثلاثة بالتدرج.', indep: 'يجيب المتعلم عن الأسئلة الثلاثة بمفرده.', eval: 'الإجابة الدقيقة عن 3 أسئلة حول صورتين.' },
+        { domainId: 'D1', title: 'حقيبة الأفعال اليومية (التمثيل الحركي)', tools: 'بطاقات أفعال', prep: 'تحفيز المتعلم على التقليد الحركي.', model: 'يسحب الأستاذ بطاقة "يشرب" ويمثل الفعل.', guided: 'يمثل المتعلم الفعل ويساعده الأستاذ في صياغة الجملة.', indep: 'يسحب المتعلم بطاقة وينطق الجملة الدالة عليها.', eval: 'تسمية 5 أفعال يومية انطلاقاً من الصور.' },
+        { domainId: 'D1', title: 'سرد قصة مصورة من 3 مشاهد', tools: '3 بطاقات متسلسلة لقصة قصيرة', prep: 'عرض البطاقات الثلاث مرتبة على السبورة.', model: 'يروي الأستاذ القصة بجمل بسيطة.', guided: 'يعيد المتعلم سرد القصة بإكمال الكلمات الناقصة.', indep: 'يروي المتعلم أحداث القصة باستقلالية.', eval: 'التعبير المفهوم عن المشاهد الثلاثة.' },
+        { domainId: 'D1', title: 'سوق الفواكه والخضر (التواصل الوظيفي)', tools: 'فواكه وخضر بلاستيكية، سلة، نقود رمزية', prep: 'تنظيم ركن البيع والشراء وتوزيع الأدوار.', model: 'يمثل الأستاذ دور المشتري بأدب.', guided: 'يوجه الأستاذ المتعلم لاستعمال عبارات الطلب.', indep: 'يطلب المتعلم 3 أصناف ويتمم الشراء.', eval: 'نجاح التواصل الوظيفي وعبارات التحية.' },
+
+        { domainId: 'D2', title: 'تجميع الأحجية (البازل) المتدرج', tools: 'لوحات بازل خشبية من 4 إلى 8 قطع', prep: 'عرض الصورة الكاملة للبازل قبل تفكيكها.', model: 'يركب الأستاذ قطعتين متجاورتين.', guided: 'يقدم الأستاذ القطع للمتعلم مع تدويرها.', indep: 'يكمل المتعلم تركيب البازل بمفرده.', eval: 'إتمام تركيب البازل كاملاً بدقة.' },
+        { domainId: 'D2', title: 'أين اختفت الكرة؟ (الذاكرة البصرية المكانية)', tools: '3 أكواب معتمة، كرة صغيرة', prep: 'جذب انتباه المتعلم نحو الكرة.', model: 'يضع الأستاذ الكرة تحت الكوب ثم يرفعه.', guided: 'يبدل مكان كوبين ببطء ويطلب تحديد مكان الكرة.', indep: 'يحدد المتعلم مكان الكرة بعد التبديل السريع.', eval: 'تذكر مكان الشيء بنسبة نجاح 4/5.' },
+        { domainId: 'D2', title: 'اصطياد العنصر الدخيل', tools: 'بطاقات مجموعات (3 فواكه + سيارة)', prep: 'تذكير المتعلم بأسماء العناصر.', model: 'يشرح الأستاذ لماذا السيارة دخيلة.', guided: 'يسأل المتعلم عن وظيفة كل عنصر لاكتشاف الدخيل.', indep: 'يستخرج العنصر الدخيل من 5 مجموعات.', eval: 'تحديد العنصر الدخيل في 4/5 بطاقات.' },
+        { domainId: 'D2', title: 'سلسلة الأحداث اليومية (قبل / بعد)', tools: 'بطاقات تسلسل زمني من 3 خطوات', prep: 'مناقشة روتين الصباح.', model: 'يرتب الأستاذ 3 بطاقات من اليمين إلى اليسار.', guided: 'يضع الأولى ويطلب من المتعلم الثانية والثالثة.', indep: 'يرتب 3 مجموعات تسلسل زمني مستقل.', eval: 'ترتيب 3 أحداث ترتيباً زمنياً صحيحاً.' },
+        { domainId: 'D2', title: 'لعبة الذاكرة المزدوجة (Memory)', tools: '12 بطاقة مزدوجة', prep: 'عرض 3 أزواج مكشوفة أولاً.', model: 'يقلب بطاقتين ويطابقهما.', guided: 'يلعب المتعلم بـ 4 أزواج مع التذكير.', indep: 'يكشف الأزواج الستة بمفرده.', eval: 'إيجاد 6 أزواج متطابقة.' },
+        { domainId: 'D2', title: 'ربط الأداة بوظيفتها الحيوية', tools: 'صور أدوات وصور مواقف', prep: 'طرح لغز بسيط حول المطر.', model: 'يصل المظلة بصورة المطر.', guided: 'يعرض أداة ويطلب اختيار الموقف المناسب.', indep: 'يربط 6 أدوات بوظائفها.', eval: 'ربط 5/6 أدوات بوظائفها.' },
+        { domainId: 'D2', title: 'برج الأنماط المتكررة (النمط البصري)', tools: 'مكعبات ملونة', prep: 'بناء نموذج بصري واضح.', model: 'يبني نمطاً ثنائياً ويقرأه.', guided: 'يبدأ النمط ويطلب وضع المكعب الموالي.', indep: 'يكمل نمطاً ثلاثياً لمسافة 9 مكعبات.', eval: 'إكمال النمط دون أخطاء.' },
+        { domainId: 'D2', title: 'الانتباه الانتقائي: شطب الرمز المستهدف', tools: 'ورقة عمل رموز، قلم ملون، مؤقت', prep: 'تحديد الرمز المستهدف في أعلى الورقة.', model: 'يشطب الرمز المستهدف في الصف الأول.', guided: 'يمسح الصف الثاني بإصبعه ثم يشطب.', indep: 'ينجز 4 صفوف حتى انتهاء المؤقت.', eval: 'شطب 85% من الرموز المستهدفة.' },
+        { domainId: 'D2', title: 'حل المشكلات العملية (الوصول للهدف)', tools: 'علبة شفافة مغلقة، عصا، لعبة', prep: 'وضع اللعبة داخل العلبة لإثارة الدافعية.', model: 'يفكر الأستاذ بصوت مرتفع لفتح القفل.', guided: 'يقدم تلميحاً بصرياً للأداة المساعدة.', indep: 'يجرب الحلول ويصل للعبة.', eval: 'إيجاد الحل دون إحباط.' },
+        { domainId: 'D2', title: 'تذكر القائمة السمعية (3 عناصر)', tools: 'سلة تسوق، 10 بطاقات مواد غذائية', prep: 'تنبيه المتعلم للاستماع الجيد.', model: 'ينطق 3 كلمات ويختار بطاقاتها.', guided: 'يكرر المتعلم الكلمات قبل البحث.', indep: 'يجمع بطاقات 3-4 عناصر بالترتيب.', eval: 'استرجاع 3 عناصر مسموعة بدقة.' },
+
+        { domainId: 'D3', title: 'المطابقة الحسية والبصرية (مجسم بصورة)', tools: '8 مجسمات و8 صور مطابقة', prep: 'صف البطاقات المصورة على الطاولة.', model: 'يضع مجسم الأسد فوق صورة الأسد.', guided: 'يسلم مجسماً ويساعد بصرياً في إيجاد المطابق.', indep: 'يطابق جميع المجسمات الثمانية.', eval: 'تحقيق نسبة مطابقة 100%.' },
+        { domainId: 'D3', title: 'سلال الفرز والتصنيف حسب اللون والشكل', tools: '4 سلال ملونة، 24 قطعة هندسية', prep: 'تحديد معيار التصنيف في كل مرحلة.', model: 'يفرز 4 قطع حسب اللون.', guided: 'ينبه عند تغيير المعيار للشكل.', indep: 'يصنف المجموعة كاملة حسب الشكل.', eval: 'تصنيف 20 قطعة بدقة.' },
+        { domainId: 'D3', title: 'صيد الألوان الأساسية الأربعة', tools: 'أطواق ملونة، كرات وأقلام', prep: 'توزيع الأطواق وتسمية كل لون.', model: 'يضع كرة حمراء في الطوق الأحمر.', guided: 'ينادي باسم اللون فيبحث المتعلم.', indep: 'يوزع 12 عنصراً في أطواقها.', eval: 'التمييز وتسمية الألوان الأربعة.' },
+        { domainId: 'D3', title: 'بيت الأشكال الهندسية الأولية', tools: 'لوحة إدخال الأشكال، بطاقات', prep: 'تمرير إصبع المتعلم على محيط الشكل.', model: 'يعد أضلاع المثلث ويدخله.', guided: 'إيجاد الشكل المطلوب وتركيبه.', indep: 'يميز الأشكال في صور البيئة.', eval: 'تسمية وتركيب الأشكال الثلاثة.' },
+        { domainId: 'D3', title: 'لعبة القرد والعلبة (المفاهيم المكانية)', tools: 'علبة كرتونية، دمية قرد', prep: 'استخدام دمية محببة لجعل المفهوم ملموساً.', model: 'يضع القرد فوق وتحت وداخل العلبة.', guided: 'يعطي تعليمة مكانية مع إشارة.', indep: 'ينفذ 6 وضعيات مكانية بمفرده.', eval: 'التطبيق الصحيح لـ 5/6 مفاهيم.' },
+        { domainId: 'D3', title: 'ميزان المقارنة الكمية (كثير / قليل)', tools: 'علبتان شفافتين، كريات، مكعبات', prep: 'وضع كمية كبيرة في علبة و3 كريات في أخرى.', model: 'يشير للعلبة الممتلئة (كثير) والأخرى (قليل).', guided: 'يقارن بين مجموعتين من المكعبات.', indep: 'يفرز بطاقات كبير/صغير، كثير/قليل.', eval: 'التمييز الدقيق في 5 بطاقات.' },
+        { domainId: 'D3', title: 'محقق الفروق السبعة (التمييز البصري)', tools: 'بطاقات صورتين متشابهتين بفروق', prep: 'تدريب المتعلم على المسح من الأعلى للأسفل.', model: 'يحيط فرقاً واحداً بدائرة.', guided: 'يوجه نظر المتعلم لمنطقة الفرق الثاني.', indep: 'يستخرج 4 فروق بمفرده.', eval: 'استخراج 4 فروق بصرية بدقة.' },
+        { domainId: 'D3', title: 'رادار الأصوات البيئية (التمييز السمعي)', tools: 'تسجيل أصوات مألوفة وصور مطابقة', prep: 'طلب الهدوء والإنصات.', model: 'يشغل صوت القطة ويشير لصورتها.', guided: 'يختار الصورة من بين صورتين.', indep: 'يطابق 6 أصوات بيئية بصورها.', eval: 'تحديد 5/6 أصوات سمعية.' },
+        { domainId: 'D3', title: 'سباق السيارات على المسارات المخططة', tools: 'لوحات مسارات، سيارات صغيرة', prep: 'توضيح نقطة الانطلاق والوصول.', model: 'يحرك السيارة على المسار المتعرج.', guided: 'يتتبع المسار بإصبعه ثم بالقلم.', indep: 'يرسم الخطوط الأربعة باستقلالية.', eval: 'رسم 4 أنواع من الخطوط بدقة.' },
+        { domainId: 'D3', title: 'توصيل النقط السحرية', tools: 'بطاقات نقط مرقمة أو ملونة', prep: 'تحديد نقطة البداية بلون بارز.', model: 'يربط النقط 1 و2 و3 بخط مستقيم.', guided: 'يضع يده فوق يد المتعلم في الخط الأول.', indep: 'يكون مربع ومثلث ونجمة.', eval: 'إنجاز 3 بطاقات توصيل نقط.' },
+
+        { domainId: 'D4', title: 'برج المهندس الصغير (المكعبات)', tools: '12 مكعباً خشبياً', prep: 'تهيئة سطح مستوٍ.', model: 'يبني برجاً من 6 مكعبات بتوازن.', guided: 'يساعد في ضبط مركز الثقل.', indep: 'يبني برجاً من 8 مكعبات.', eval: 'بناء برج من 8 مكعبات دون سقوط.' },
+        { domainId: 'D4', title: 'نقل الحبوب بالملقط الطبي (الكماشة)', tools: 'ملقط، صحنان، 20 حبة كبيرة', prep: 'توضيح مسك الملقط بالإبهام والسبابة.', model: 'ينقل 3 كرات بالملقط.', guided: 'ينقل 5 كرات مع تصحيح الأصابع.', indep: 'ينقل 15 كرة خلال دقيقتين.', eval: 'نقل 15 عنصراً بالكماشة.' },
+        { domainId: 'D4', title: 'صنع عقد الخرز الملون', tools: 'خيط سميك، 15 خرزة خشبية', prep: 'عقد نهاية الخيط.', model: 'يدخل طرف الخيط بالخرزة.', guided: 'توجيه تناسق اليدين.', indep: 'يلضم 10 خرزات باستقلالية.', eval: 'إدخال 10 خرزات بتناسق.' },
+        { domainId: 'D4', title: 'تدريب القبضة الثلاثية الصحيحة للقلم', tools: 'أقلام مثلثة، مسند مطاطي', prep: 'استخدام مسند الأصابع المطاطي.', model: 'يعرض مسك القلم "مثل منقار العصفور".', guided: 'يضبط أصابع المتعلم بلطف.', indep: 'يمسك القلم ويلون 5 دقائق.', eval: 'الحفاظ على القبضة الصحيحة.' },
+        { domainId: 'D4', title: 'التلوين داخل الحدود البارزة', tools: 'أوراق بحدود غراء بارز، أقلام شمعية', prep: 'تمرير الأصابع على الحدود البارزة.', model: 'يلون داخل الدائرة متوقفاً عند الحافة.', guided: 'يلون نصف الشكل مع التذكير.', indep: 'يلون شكلين دون الخروج.', eval: 'تلوين 90% داخل الحدود.' },
+        { domainId: 'D4', title: 'ورشة القص بالمقص الآمن', tools: 'مقص أطفال، شرائط ورقية', prep: 'التدرب على فتح وغلق المقص بالهواء.', model: 'يقص على الخط المستقيم.', guided: 'تثبيت طرف الشريط بينما يقص المتعلم.', indep: 'يقص 3 شرائط مستقيمة بمفرده.', eval: 'قص 3 خطوط بدقة وأمان.' },
+        { domainId: 'D4', title: 'تحدي فتح وغلق العلب والأزرار', tools: '5 علب بأغطية مختلفة، لوحة أزرار', prep: 'ترتيب العلب من الأسهل للأصعب.', model: 'يدير الغطاء عكس عقارب الساعة.', guided: 'تثبيت القاعدة ومساعدة بسيطة.', indep: 'يفتح ويغلق 4 علب ولوحة الأزرار.', eval: 'إتمام فتح وغلق 4 علب باستقلالية.' },
+        { domainId: 'D4', title: 'نقل الماء بالإسفنجة والملعقة', tools: 'إناءان، إسفنجة، ملعقة، فوطة', prep: 'تغطية الطاولة بمفرش بلاستيكي.', model: 'يعصر الإسفنجة في الإناء الفارغ.', guided: 'تشجيعه على عصر الإسفنجة بقوة.', indep: 'ينقل الماء بالملعقة دون سكب.', eval: 'نقل 10 ملاعق ماء بنجاح.' },
+        { domainId: 'D4', title: 'تشكيل العجين (الصلصال) وفق نموذج', tools: 'عجين تشكيل طري، بطاقات نماذج', prep: 'تليين العجين وتدليك الأصابع.', model: 'يدحرج العجين لصنع أفعى وحلزون.', guided: 'يصنع كرات صغيرة بالضغط.', indep: 'يشكل 3 نماذج باستقلالية.', eval: 'إنجاز 3 أشكال واضحة.' },
+        { domainId: 'D4', title: 'لوحة المشابك الملونة', tools: 'قرص كرتوني ملون، 12 مشبكاً', prep: 'عرض طريقة الضغط لفتح المشبك.', model: 'يثبت المشبك الأحمر على الجزء الأحمر.', guided: 'يثبت 4 مشابك بمساعدة.', indep: 'يثبت المشابك الـ 12 بأماكنها.', eval: 'تثبيت 10 مشابك بتحكم.' },
+
+        { domainId: 'D5', title: 'المشي على الجسر المستقيم', tools: 'شريط لاصق عريض على الأرض (3 م)', prep: 'تحديد خط البداية والنهاية.', model: 'يمشي واضعاً قدماً أمام قدم.', guided: 'يمشي ممسكاً بيد الأستاذ.', indep: 'يقطع المسار ذهاباً وإياباً.', eval: 'المشي المتوازن لمسافة 3 أمتار.' },
+        { domainId: 'D5', title: 'مسار الحواجز والقفز المتناسق', tools: '4 أطواق أرضية، 3 حواجز منخفضة', prep: 'ترتيب الأطواق بمسافات متساوية.', model: 'يقفز بكلتا القدمين داخل كل طوق.', guided: 'الإمساك باليدين لتزامن القفز.', indep: 'يجتاز المسار كاملاً باستقلالية.', eval: 'إتمام المسار دون إسقاط الحواجز.' },
+        { domainId: 'D5', title: 'تصويب الكرة نحو المرمى', tools: 'كرة مطاطية، مرمى صغير', prep: 'تحديد نقطة التسديد (2 م).', model: 'يركل الكرة بباطن القدم.', guided: 'ضبط وقفة المتعلم وتشجيعه.', indep: 'يسدد 5 كرات متتالية.', eval: 'إدخال 4/5 كرات في المرمى.' },
+        { domainId: 'D5', title: 'تمارين التوازن: وقفة اللقلق', tools: 'بساط رياضي، مؤقت ثوانٍ', prep: 'تثبيت نقطة بصرية على الحائط.', model: 'يرفع قدماً 5 ثوانٍ مع العد.', guided: 'الاستناد بإصبع على كتف الأستاذ.', indep: 'يقف على قدم واحدة 5 ثوانٍ.', eval: 'التوازن 5 ثوانٍ لكل قدم.' },
+        { domainId: 'D5', title: 'رمي واستقبال الكرة بكلتا اليدين', tools: 'كرة خفيفة متوسطة', prep: 'الوقوف على مسافة متر ونصف.', model: 'يرمي الكرة برفق نحو الصدر.', guided: 'المساعدة على ضم الكرة للصدر.', indep: 'يتبادل الرمي والاستقبال 6 مرات.', eval: 'استقبال 5/6 رميات دون سقوط.' },
+        { domainId: 'D5', title: 'لعبة المرآة الحركية', tools: 'مرآة كبيرة', prep: 'توضيح تقليد كل حركة.', model: 'يرفع الذراع ويصفق فوق الرأس.', guided: 'أداء الحركة ببطء مع التصحيح.', indep: 'يقلد سلسلة 5 حركات جسمية.', eval: 'تقليد 4/5 حركات كبرى.' },
+        { domainId: 'D5', title: 'الزحف داخل النفق الرياضي', tools: 'نفق قماشي، بساط', prep: 'توضيح مخرج النفق لطمأنة المتعلم.', model: 'المناداة من الجهة المقابلة بابتسامة.', guided: 'الزحف على الأربع مع تشجيع صوتي.', indep: 'يجتاز النفق ذهاباً وإياباً.', eval: 'اجتياز النفق بتناسق حركي.' },
+        { domainId: 'D5', title: 'المشي مع حمل صينية متوازنة', tools: 'صينية خفيفة، كوب بلاستيكي', prep: 'توضيح مسك الصينية أفقياً.', model: 'يمشي لمسافة مترين دون سقوط الكوب.', guided: 'تذكيره بالنظر للأمام وللصينية.', indep: 'ينقل الصينية من طاولة لأخرى.', eval: 'الوصول دون سقوط الكوب.' },
+        { domainId: 'D5', title: 'تمارين التنفس والاسترخاء العضلي', tools: 'بساط، بطاقات شم الوردة ونفخ الشمعة', prep: 'توفير جو هادئ في نهاية الحصة.', model: 'شهيق من الأنف وزفير من الفم.', guided: 'وضع اليد على البطن للإحساس بالتنفس.', indep: 'يؤدي 4 دورات تنفس عميق.', eval: 'الهدوء والالتزام دقيقتين.' },
+        { domainId: 'D5', title: 'لعبة الإشارة الضوئية (تحرك / قف)', tools: 'قرص أخضر، قرص أحمر', prep: 'شرح قاعدة الأخضر والـأحمر.', model: 'يتحرك مع الأخضر ويتجمد مع الأحمر.', guided: 'تنبيه صوتي عند رفع الأحمر.', indep: 'يتحكم في حركته وتوقفه فوراً.', eval: 'الاستجابة الفورية لـ 5 تغييرات.' },
+
+        { domainId: 'D6', title: 'التسلسل البصري لغسل اليدين', tools: '6 بطاقات مصورة، صابون، منشفة', prep: 'تعليق البطاقات فوق المغسلة.', model: 'أداء الخطوات الست مع الإشارة للصور.', guided: 'الإشارة للصورة الموالية عند النسيان.', indep: 'يغسل يديه ويجففهما بمفرده.', eval: 'إتمام الخطوات الست باستقلالية.' },
+        { domainId: 'D6', title: 'ترتيب المحفظة والأدوات المدرسية', tools: 'محفظة، مقلمة، دفتر، جدول مصور', prep: 'إفراغ الأدوات ومطابقتها مع الجدول.', model: 'ترتيب الأقلام والدفتر وإغلاق السحاب.', guided: 'توجيه لفظي بسيط نهاية الحصة.', indep: 'يرتب أدواته تلقائياً قبل المغادرة.', eval: 'ترتيب المحفظة دون نسيان أداة.' },
+        { domainId: 'D6', title: 'مهارات اللباس: المعطف والأزرار والحذاء', tools: 'معطف، حذاء بشريط لاصق', prep: 'وضع المعطف على ظهر الكرسي.', model: 'عرض ارتداء المعطف وإغلاق السحاب.', guided: 'تثبيت بداية السحاب ليكمله المتعلم.', indep: 'يرتدي المعطف والحذاء بمفرده.', eval: 'الارتداء باستقلالية تامة.' },
+        { domainId: 'D6', title: 'آداب ونظافة تناول الوجبة الخفيفة', tools: 'مفرش، ملعقة، كأس، منديل', prep: 'غسل اليدين قبل الجلوس.', model: 'بسط المنديل والأكل بالملعقة بهدوء.', guided: 'تذكير بتصغير اللقمة واستعمال المنديل.', indep: 'يأكل بنظافة ويرمي البقايا بالسلة.', eval: 'الالتزام بالنظافة وتنظيم المكان.' },
+        { domainId: 'D6', title: 'تمييز ممتلكاتي الشخصية', tools: 'بطاقات اسم وصورة المتعلم', prep: 'تعريفه بالرمز المميز لأغراضه.', model: 'الإشارة لبطاقة الاسم على القنينة.', guided: 'يختار أغراضه من بين أغراض زملائه.', indep: 'يضع أغراضه في مكانها المخصص.', eval: 'التعرف الصحيح على 100% من أغراضه.' },
+        { domainId: 'D6', title: 'استعمال المناديل الورقية والعناية بالأنف', tools: 'مناديل ورقية، مرآة، سلة', prep: 'توضيح أهمية نظافة الوجه.', model: 'مسح الأنف بلطف ورمي المنديل بالسلة.', guided: 'التدرب أمام المرآة.', indep: 'يستعمل المنديل تلقائياً عند الحاجة.', eval: 'تطبيق الخطوات بنظافة.' },
+        { domainId: 'D6', title: 'قواعد السلامة وتجنب المخاطر', tools: 'بطاقات مواقف آمنة وخطيرة', prep: 'عرض بطاقات أخضر (آمن) وأحمر (خطر).', model: 'شرح خطر مقبس الكهرباء.', guided: 'تصنيف 6 بطاقات مع مناقشة السبب.', indep: 'الالتزام بقواعد السلامة في التنقل.', eval: 'تمييز 5/6 مواقف خطيرة.' },
+        { domainId: 'D6', title: 'طلب الإذن والاستقلالية في المرفق الصحي', tools: 'بطاقة رمز المرفق الصحي', prep: 'تحديد إشارة أو بطاقة واضحة.', model: 'عرض البطاقة وطلب الإذن بأدب.', guided: 'استخدام البطاقة واتباع النظافة.', indep: 'يستأذن ويقضي حاجته باستقلالية.', eval: 'الاستقلالية التامة في الاستئذان.' },
+        { domainId: 'D6', title: 'تنظيف الطاولة بعد الأنشطة اليدوية', tools: 'إسفنجة مبللة، منشفة، سلة', prep: 'إشراك المتعلم في نظافة القاعة.', model: 'جمع القصاصات ومسح الطاولة.', guided: 'تنظيف نصف الطاولة بمشاركة الأستاذ.', indep: 'تنظيف الطاولة وإرجاع الكرسي تلقائياً.', eval: 'إتمام التنظيف وإرجاع الكرسي.' },
+        { domainId: 'D6', title: 'التعرف على الوقت والروتين اليومي', tools: 'جدول بصري للحصة', prep: 'عرض الجدول في بداية الحصة.', model: 'الإشارة للجدول (عمل، لعب، نهاية).', guided: 'نقل بطاقة النشاط المنجز لصندوق الانتهاء.', indep: 'متابعة تسلسل حصته دون قلق.', eval: 'الالتزام بالجدول البصري.' },
+
+        { domainId: 'D7', title: 'الجلوس الهادئ والانتباه في الحلقة', tools: 'مقعد محدد، مؤقت بصري', prep: 'توضيح مدة الجلوس عبر المؤقت.', model: 'جلسة البطل الهادئ.', guided: 'تذكير بإشارة بصرية صامتة.', indep: 'يحافظ على جلوسه 10 دقائق.', eval: 'الجلوس دون مغادرة المكان.' },
+        { domainId: 'D7', title: 'لعبة تبادل الأدوار (دوري / دورك)', tools: 'لعبة تفاعلية ثنائية، بطاقتا دور', prep: 'توضيح التناوب بصرياً.', model: 'تسليم بطاقة الدور للزميل.', guided: 'الانتظار لتسلم البطاقة مع تعزيز.', indep: 'تبادل الأدوار 6 مرات بهدوء.', eval: 'احترام الدور 5 مرات متتالية.' },
+        { domainId: 'D7', title: 'الانتقال السلس بين الأنشطة', tools: 'جرس ناعم، بطاقة نشاط جديد', prep: 'التنبيه قبل انتهاء النشاط بدقيقتين.', model: 'رن الجرس ووضع النشاط بالسلة.', guided: 'مساعدة المتعلم في جمع الأدوات.', indep: 'تقبل الانتقال بهدوء تام.', eval: 'الانتقال بين 3 أنشطة دون انفعال.' },
+        { domainId: 'D7', title: 'التحية والمبادرة بالتواصل الاجتماعي', tools: 'بطاقات التحية', prep: 'التدرب على التواصل البصري والابتسامة.', model: 'إلقاء التحية والمصافحة.', guided: 'تشجيعه على رد التحية.', indep: 'المبادرة بإلقاء التحية والتوديع.', eval: 'إلقاء ورد التحية تلقائياً.' },
+        { domainId: 'D7', title: 'مشاركة الأدوات واللعب مع الأقران', tools: 'علبة ألوان واحدة مشتركة، ورقة كبيرة', prep: 'وضع العلبة بالمنتصف.', model: 'طلب اللون الأزرق بأدب.', guided: 'توجيه التلميذين لتبادل الألوان.', indep: 'مشاركة الأدوات وإكمال عمل مشترك.', eval: 'مشاركة الأدوات بهدوء.' },
+        { domainId: 'D7', title: 'مقياس المشاعر وضبط الانفعالات', tools: 'لوحة الوجوه التعبيرية، بطاقات تهدئة', prep: 'تعريفه بملامح كل وجه.', model: 'ربط الغضب ببطاقة التنفس.', guided: 'تحديد شعوره واختيار التهدئة.', indep: 'التعبير لفظياً أو باستخدام زاوية الهدوء.', eval: 'تراجع السلوكيات الانفعالية.' },
+        { domainId: 'D7', title: 'احترام ميثاق قاعة الموارد', tools: 'ملصق مصور لقواعد القسم', prep: 'مراجعة القواعد الثلاث بداية الأسبوع.', model: 'رفع اليد قبل الكلام.', guided: 'الإشارة للملصق للتذكير.', indep: 'الالتزام برفع اليد وخفض الصوت.', eval: 'تطبيق القواعد الثلاث.' },
+        { domainId: 'D7', title: 'العمل الثنائي التعاوني', tools: 'قطع تركيب كبيرة، بطاقة نموذج', prep: 'توزيع المهام بين تلميذين.', model: 'عرض طريقة التعاون.', guided: 'الإشراف على تبادل الأدوار.', indep: 'إنجاز النموذج المشترك.', eval: 'إتمام العمل بتفاعل إيجابي.' },
+        { domainId: 'D7', title: 'تقبل الخسارة والتهنئة في الألعاب', tools: 'لعبة سباق النرد أو الدومينو', prep: 'التأكيد أن الهدف المتعة والتعلم.', model: 'التصفيق للفائز بابتسامة.', guided: 'دعم المتعلم عند الخسارة.', indep: 'تقبل الفوز والخسارة بروح رياضية.', eval: 'الحفاظ على الهدوء وتهنئة الزميل.' },
+        { domainId: 'D7', title: 'الاستئذان قبل أخذ الأشياء', tools: 'بطاقة الاستئذان', prep: 'توضيح القاعدة بأسلوب إيجابي.', model: 'طرق الطاولة وطلب الإذن.', guided: 'تذكيره بالاستئذان قبل أخذ الأداة.', indep: 'يستأذن دائماً قبل أخذ أي أداة.', eval: 'الاستئذان في 4 مواقف متتالية.' },
+
+        { domainId: 'D8-AR-READ', title: 'صيد الحروف الهجائية باللمس والبصر', tools: 'حروف خشبية، صندوق رمل', prep: 'اختيار 3 حروف متباينة الشكل.', model: 'تمرير الإصبع على الحرف ونطقه.', guided: 'كتابة الحرف في الرمل وترديد صوته.', indep: 'استخراج الحرف من بين 8 حروف.', eval: 'تمييز ونطق 6 حروف بدقة.' },
+        { domainId: 'D8-AR-READ', title: 'عجلة الحركات القصيرة', tools: 'قرص دوار للحركات، بطاقات حروف', prep: 'ربط كل حركة بإشارة يدوية.', model: 'قراءة الحرف مع الحركة والإشارة.', guided: 'قراءة المتعلم مع الإشارة.', indep: 'قراءة 10 بطاقات دون إشارة.', eval: 'قراءة 8/10 حروف بالحركات.' },
+        { domainId: 'D8-AR-READ', title: 'قطار دمج المقاطع الصوتية', tools: 'عربات قطار ورقية تحمل مقاطع', prep: 'توضيح تقارب العربات لتكوين كلمة.', model: 'قراءة كل عربة ثم دمجها بسرعة.', guided: 'تقريب العربات ودمج الأصوات.', indep: 'دمج مقاطع 6 كلمات ثلاثية.', eval: 'قراءة 5/6 كلمات بدمج المقاطع.' },
+        { domainId: 'D8-AR-READ', title: 'مطابقة الكلمة بالصورة الدالة عليها', tools: '8 بطاقات كلمات و8 صور', prep: 'قراءة الكلمات وفهم معاني الصور.', model: 'وضع كلمة "قَلَمٌ" تحت صورتها.', guided: 'مقارنة الكلمة بصورتين.', indep: 'مطابقة البطاقات الثمانية بمفرده.', eval: 'مطابقة 7/8 كلمات بصورها.' },
+        { domainId: 'D8-AR-READ', title: 'تمييز الحروف المتشابهة رسماً', tools: 'بطاقات ملونة تبرز موضع النقط', prep: 'لفت الانتباه لعدد النقط ومكانها.', model: 'المقارنة بين ب و ت وتصنيفهما.', guided: 'فرز بطاقات الحروف المتشابهة.', indep: 'قراءة كلمات بحروف متشابهة دون خلط.', eval: 'التمييز الصحيح بين مجموعتين.' },
+        { domainId: 'D8-AR-READ', title: 'قراءة الكلمات البصرية الشائعة', tools: 'بطاقات الكلمات البصرية', prep: 'عرض الكلمة البصرية كوحدة كاملة.', model: 'عرض "هَذَا" 3 ثوانٍ وقراءتها في جملة.', guided: 'سباق البطاقات السريعة.', indep: 'قراءة 8 كلمات بصرية فورية.', eval: 'التعرف الفوري على 7/8 كلمات.' },
+        { domainId: 'D8-AR-READ', title: 'هرم القراءة المتدرج', tools: 'بطاقات هرمية', prep: 'كشف الجملة تدريجياً سطراً بسطر.', model: 'قراءة الهرم بنبرة معبرة.', guided: 'تتبع الكلمات بالإصبع والقراءة.', indep: 'قراءة 4 أهرامات بطلاقة.', eval: 'قراءة 3 جمل قصيرة مسترسلة.' },
+        { domainId: 'D8-AR-READ', title: 'الفهم القرائي: الجملة والصورة المناسبة', tools: 'بطاقات جمل قصيرة مع 3 صور', prep: 'قراءة الجملة قبل النظر للصور.', model: 'استبعاد الصور غير المطابقة.', guided: 'الإشارة للفاعل والفعل في الصورة.', indep: 'ربط 5 جمل قصيرة بصورها.', eval: 'اختيار الصورة الصحيحة لـ 4/5 جمل.' },
+        { domainId: 'D8-AR-READ', title: 'قراءة بطاقات التعليمات المدرسية', tools: 'بطاقات تعليمات', prep: 'ربط القراءة بالتنفيذ العملي.', model: 'سحب بطاقة وقراءتها وتنفيذها.', guided: 'قراءة البطاقة وتنفيذها بمساعدة.', indep: 'قراءة وتنفيذ 4 بطاقات بمفرده.', eval: 'قراءة وتنفيذ 4 تعليمات مكتوبة.' },
+        { domainId: 'D8-AR-READ', title: 'قراءة نص قصير وأسئلة الفهم', tools: 'نص وظيفي من 3 أسطر', prep: 'مناقشة عنوان النص والصورة.', model: 'قراءة نموذجية مع علامات الوقف.', guided: 'البحث عن إجابة كل سؤال بالنص.', indep: 'قراءة النص والإجابة عن 3 أسئلة.', eval: 'الإجابة الصحيحة عن 3 أسئلة.' },
+
+        { domainId: 'D8-AR-WRITE', title: 'كتابة الحروف وفق المسار الصحيح', tools: 'لوحة مسطرة، أقلام سبورة', prep: 'تحديد خط الأساس ونقطة البداية.', model: 'كتابة الحرف متبعاً الأسهم.', guided: 'الكتابة فوق النموذج المنقط.', indep: 'كتابة 5 حروف على السطر.', eval: 'كتابة الحروف الخمسة بمسار صحيح.' },
+        { domainId: 'D8-AR-WRITE', title: 'الحروف في أول ووسط وآخر الكلمة', tools: 'بطاقات أشكال الحرف، دفتر', prep: 'توضيح كيف يمد الحرف يده.', model: 'كتابة الميم في مواضعها الثلاثة.', guided: 'إكمال الكلمات الناقصة.', indep: 'نسخ وكتابة 6 كلمات.', eval: 'كتابة الشكل الصحيح في 5/6 كلمات.' },
+        { domainId: 'D8-AR-WRITE', title: 'كتابة الاسم الشخصي والعائلي', tools: 'بطاقة اسم مغلفة، دفتر', prep: 'تقطيع حروف الاسم وتركيبها.', model: 'كتابة الاسم بخط واضح على السطر.', guided: 'نسخ الاسم 3 مرات.', indep: 'كتابة الاسم غيباً.', eval: 'كتابة الاسم غيباً دون أخطاء.' },
+        { domainId: 'D8-AR-WRITE', title: 'نسخ المقاطع والكلمات البسيطة', tools: 'بطاقات كلمات، دفتر مسطر', prep: 'قراءة الكلمة قبل نسخها.', model: 'نسخ كلمة "مَدْرَسَةٌ" بمسافات مناسبة.', guided: 'نسخ 4 كلمات مع متابعة الجلوس.', indep: 'نسخ جملة من 3 كلمات.', eval: 'نسخ الجملة باحترام السطر.' },
+        { domainId: 'D8-AR-WRITE', title: 'إكمال الكلمة بالحرف الناقص', tools: 'بطاقات صور وكلمات ناقصة', prep: 'نطق الكلمة بوضوح.', model: 'كتابة الحرف الناقص متصلاً.', guided: 'اختيار الحرف من خيارين.', indep: 'إكمال 6 كلمات ناقصة.', eval: 'إكمال 5/6 كلمات إملائياً.' },
+        { domainId: 'D8-AR-WRITE', title: 'الإملاء المنظور للكلمات المألوفة', tools: 'لوحة عرض، دفتر الإملاء', prep: 'قراءة الكلمات وتحليل مقاطعها.', model: 'عرض الكلمة 5 ثوانٍ ثم كتابتها.', guided: 'النظر للكلمة وتهجيها وكتابتها.', indep: 'كتابة 5 كلمات إملاءً منظوراً.', eval: 'كتابة 4/5 كلمات دون أخطاء.' },
+        { domainId: 'D8-AR-WRITE', title: 'الإملاء غير المنظور', tools: 'دفتر الإملاء، قلم رصاص', prep: 'تذكير بمد الحركات.', model: 'إملاء كلمة ببطء وتقطيعها صوتياً.', guided: 'كتابة 4 كلمات ثلاثية.', indep: 'كتابة 6 كلمات إملاءً غير منظور.', eval: 'نجاح إملائي بنسبة 80%.' },
+        { domainId: 'D8-AR-WRITE', title: 'ترتيب كلمات لبناء جملة وكتابتها', tools: 'بطاقات كلمات منفصلة', prep: 'قراءة البطاقات وطرح الأسئلة.', model: 'ترتيب البطاقات وكتابتها على السطر.', guided: 'ترتيب 3 جمل وكتابتها بمساعدة.', indep: 'ترتيب وكتابة 4 جمل مفيدة.', eval: 'بناء وكتابة 3 جمل سليمة.' },
+        { domainId: 'D8-AR-WRITE', title: 'التعبير الكتابي الموجه من صورة', tools: 'صور مواقف، بنك كلمات', prep: 'مناقشة الصورة شفهياً.', model: 'كتابة جملة تصف الصورة.', guided: 'إكمال جملتين ناقصتين.', indep: 'كتابة جملة مستقلة لـ 3 صور.', eval: 'إنتاج 3 جمل واضحة.' },
+        { domainId: 'D8-AR-WRITE', title: 'تحسين الخط وعلامات الترقيم', tools: 'نموذج فقرة ملونة الفواصل', prep: 'توضيح مسافة الإصبع بين الكلمات.', model: 'كتابة سطر بإبراز النقطة بالأحمر.', guided: 'وضع نقطة خفيفة كفاصل.', indep: 'نسخ سطرين باحترام المسافات.', eval: 'وضوح الخط والترقيم 85%.' },
+
+        { domainId: 'D8-MATH', title: 'العد الشفهي والتناظر الأحادي (1 إلى 20)', tools: '20 مكعباً، إطار العشرة', prep: 'ترتيب المكعبات في صف واحد.', model: 'لمس كل مكعب والعد من 1 لـ 10.', guided: 'العد مع لمس كل قطعة.', indep: 'عد 20 عنصراً واستخراج كمية.', eval: 'العد الصحيح حتى 20.' },
+        { domainId: 'D8-MATH', title: 'ربط رمز العدد بالكمية المناسبة', tools: 'بطاقات أعداد، أقراص عد', prep: 'مراجعة قراءة رموز الأعداد.', model: 'وضع 5 أقراص بجانب بطاقة 5.', guided: 'اختيار البطاقة المطابقة للأقراص.', indep: 'ربط 10 بطاقات بكمياتها.', eval: 'مطابقة 9/10 أعداد بكمياتها.' },
+        { domainId: 'D8-MATH', title: 'قراءة وكتابة الأعداد من 0 إلى 50', tools: 'جدول المئة، بطاقات وحدات وعشرات', prep: 'إبراز العشرات الكاملة بلون مميز.', model: 'كتابة 24 وتوضيح الوحدات والعشرات.', guided: 'كتابة الأعداد المملاة من الجدول.', indep: 'قراءة وكتابة 10 أعداد عشوائية.', eval: 'قراءة وكتابة 8/10 أعداد.' },
+        { domainId: 'D8-MATH', title: 'تمساح المقارنة (< ، > ، =)', tools: 'مجسم فم تمساح، مكعبات', prep: 'قصة التمساح الجائع.', model: 'توجيه فم التمساح نحو المجموعة الأكبر.', guided: 'المقارنة بين محسوس ثم مجرد.', indep: 'وضع الرمز في 8 أزواج.', eval: 'حل 7/8 مقارنات بنجاح.' },
+        { domainId: 'D8-MATH', title: 'الجمع البسيط بالمحسوس والشريط العددي', tools: 'آلة الجمع، كرات، شريط عددي', prep: 'توضيح مفهوم الضم والإضافة.', model: 'إسقاط 4 و3 كرات وعد المجموع (7).', guided: 'تنفيذ 4 عمليات بآلة الجمع.', indep: 'إنجاز 6 عمليات بالشريط العددي.', eval: 'حل 5/6 عمليات جمع.' },
+        { domainId: 'D8-MATH', title: 'الطرح البسيط (أخذ وإزالة العناصر)', tools: 'أقراص عد، بطاقات طرح', prep: 'توضيح مفهوم الأخذ والشطب.', model: 'وضع 8 أقراص وأخذ 3 وعد الباقي.', guided: 'شطب العناصر المطروحة وعد الباقي.', indep: 'إنجاز 6 عمليات طرح ضمن 20.', eval: 'حل 5/6 عمليات طرح.' },
+        { domainId: 'D8-MATH', title: 'التعامل الوظيفي بالنقود المغربية', tools: 'قطع نقدية وورقة 20 درهماً', prep: 'التعرف على قيمة كل قطعة.', model: 'شراء قلم بـ 3 دراهم (2+1).', guided: 'تكوين مبلغ 7 دراهم ثم 12.', indep: 'إتمام 4 عمليات شراء وحساب الباقي.', eval: 'دقة المبالغ في 3/4 وضعيات.' },
+        { domainId: 'D8-MATH', title: 'قراءة الساعة التامة ونصف الساعة', tools: 'ساعة تعليمية متحركة العقارب', prep: 'التمييز بين عقربي الساعات والدقائق.', model: 'ضبط الثامنة تماماً وربطها بالمدرسة.', guided: 'قراءة التامة ثم نصف الساعة.', indep: 'ضبط العقارب في 5 بطاقات.', eval: 'قراءة وضبط 4/5 أوقات.' },
+        { domainId: 'D8-MATH', title: 'تتمة المتتاليات العددية', tools: 'شريط الأعداد، بطاقات ناقصة', prep: 'مراجعة العد التصاعدي والتنازلي.', model: 'ملء فراغات متتالية القفز باثنين.', guided: 'إكمال متتاليات +1 ثم +2.', indep: 'حل 4 متتاليات ناقصة.', eval: 'إكمال 3/4 متتاليات.' },
+        { domainId: 'D8-MATH', title: 'حل مسائل رياضية مصورة', tools: 'بطاقات مسائل حياتية، أقراص', prep: 'تمثيل المسألة بالمجسمات.', model: 'تمثيل مسألة أقلام سلمى.', guided: 'اختيار علامة (+) أو (-).', indep: 'حل 3 مسائل كتابياً.', eval: 'نجاح في مسألتين من 3.' },
+
+        { domainId: 'D8-FR', title: 'Jeu des consignes de classe (Jacques a dit)', tools: 'Cartes illustrées d’actions', prep: 'Présenter les cartes avec des gestes clairs.', model: 'L’enseignant dit « Lève-toi » en montrant la carte.', guided: 'Accompagner le geste de l’élève.', indep: 'Exécuter seul 5 consignes enchaînées.', eval: 'Exécution de 4/5 consignes.' },
+        { domainId: 'D8-FR', title: 'Imagier sonore : Couleurs et matériel scolaire', tools: 'Objets réels, cartes couleurs', prep: 'Disposer 4 objets familiers.', model: 'Articuler : « C’est un stylo bleu ».', guided: 'Pointer l’objet nommé et répéter.', indep: 'Nommer 6 objets et couleurs.', eval: 'Dénomination correcte 5/6.' },
+        { domainId: 'D8-FR', title: 'Dialogue avec la marionnette : Se présenter', tools: 'Marionnette à main, carte illustrée', prep: 'Installer un climat ludique.', model: '« Bonjour ! Je m’appelle Léo ».', guided: 'Répondre : « Je m’appelle..., j’ai... ans ».', indep: 'Se présenter en 2 phrases.', eval: 'Présentation orale compréhensible.' },
+        { domainId: 'D8-FR', title: 'Loto de l’alphabet (Majuscules / Minuscules)', tools: 'Planches de loto, jetons, lettres mobiles', prep: 'Sélectionner 6 lettres d’abord.', model: 'Associer « M » et « m ».', guided: 'Aide phonétique pour l’appariement.', indep: 'Compléter sa grille de 8 lettres.', eval: 'Appariement de 7/8 lettres.' },
+        { domainId: 'D8-FR', title: 'La boîte à sons : Graphème-Phonème', tools: '6 boîtes étiquetées, figurines', prep: 'Insister sur le son initial.', model: 'Placer la moto dans la boîte « m ».', guided: 'Choisir entre deux boîtes.', indep: 'Trier 10 objets dans 5 boîtes.', eval: 'Classement phonémique à 80%.' },
+        { domainId: 'D8-FR', title: 'La fusée des syllabes simples (CV)', tools: 'Bandes coulissantes', prep: 'Montrer le rapprochement consonne + voyelle.', model: 'Faire glisser « p » vers « a » -> pa.', guided: 'Fusionner les syllabes avec l’enseignant.', indep: 'Lire 10 syllabes simples.', eval: 'Lecture fluide de 8/10 syllabes.' },
+        { domainId: 'D8-FR', title: 'Domino des mots illustrés familiers', tools: '12 dominos mot/image', prep: 'Lire ensemble les 6 mots de référence.', model: 'Relier « vélo » à son image.', guided: 'Déchiffrer le domino suivant.', indep: 'Enchaîner tous les dominos.', eval: 'Lecture correcte de 6 mots.' },
+        { domainId: 'D8-FR', title: 'Atelier d’écriture sur interligne', tools: 'Ardoise lignée Seyès agrandie', prep: 'Repérer la ligne de base en vert.', model: 'Tracer « ami » en verbalisant.', guided: 'Repasser sur les pointillés.', indep: 'Copier 4 mots en respectant l’interligne.', eval: 'Copie lisible de 3/4 mots.' },
+        { domainId: 'D8-FR', title: 'Dictée muette et dictée de syllabes/mots', tools: 'Lettres mobiles, cahier d’écriture', prep: 'Segmenter oralement en syllabes.', model: 'Frapper « lu - ne » et l’écrire.', guided: 'Composer avec les lettres mobiles.', indep: 'Écrire sous dictée 4 syllabes et 3 mots.', eval: 'Orthographe exacte 5/7 items.' },
+        { domainId: 'D8-FR', title: 'Lecture-compréhension : Phrase et image', tools: 'Cartes phrases courtes et images', prep: 'Lire toute la phrase d’abord.', model: 'Lire « Le chat dort. » et choisir l’image.', guided: 'Identifier personnage et action.', indep: 'Associer 4 phrases aux images.', eval: 'Appariement réussi 3/4 phrases.' }
+      ];
+      return catalog.map((item, idx) => ({ id: 'ACT_' + (idx + 1), number: idx + 1, ...item }));
+    }
+
+    const ACTIVITIES_DB = buildActivitiesDatabase();
+
+    const DEFAULT_SCHEDULE_DATA = {
+      times: [
+        { row: 0, morning: '08:30 - 09:30', evening: '13:30 - 15:00' },
+        { row: 1, morning: '09:40 - 10:40', evening: '15:00 - 16:30' },
+        { row: 2, morning: '10:30 - 12:00', evening: '' }
+      ],
+      slots: {
+        '0_0': { group: 'المجموعة 1', students: ['يوسف مبروك', 'آدم بنعمر', 'بوليفة أيمن'] },
+        '0_1': { group: 'المجموعة 4', students: ['عبو سليمان', 'بوذن آلاء'] },
+        '0_2': { group: '', students: [] },
+        '0_3': { group: 'المجموعة 4', students: ['عبو سليمان', 'بوذن آلاء', 'لكبير أيوب'] },
+        '0_4': { group: 'المجموعة 1', students: ['دواس أمال', 'آدم بنعمر', 'بوليفة أيمن'] },
+        '1_0': { group: 'المجموعة 2', students: ['العزوزي أبرار', 'الزبير مريم', 'الزبير سلمى', 'شتوان حذيفة'] },
+        '1_1': { group: 'المجموعة 5', students: ['خايف الله زكرياء', 'الزومي ياسين', 'خلنجي عبد الله'] },
+        '1_2': { group: 'المجموعة 7', students: ['لكبير أيوب', 'أكرم بنعيسى'] },
+        '1_3': { group: 'المجموعة 5', students: ['خايف الله زكرياء', 'الزومي ياسين', 'خلنجي عبد الله'] },
+        '1_4': { group: 'المجموعة 2', students: ['العزوزي أبرار', 'الزبير مريم', 'الزبير سلمى', 'شتوان حذيفة'] },
+        '2_0': { group: 'المجموعة 3', students: ['واريلي أنس', 'أفيلال الطريبق صابر', 'الفجي حمزة', 'الصنهاجي محمد ياسين'] },
+        '2_1': { group: 'المجموعة 6', students: ['أحمد المجدوب', 'لحوت أيوب', 'الشطايبي إنصاف', 'بن عبد الله وسيم'] },
+        '2_2': { group: '', students: [] },
+        '2_3': { group: 'المجموعة 6', students: ['لحوت أيوب', 'أحمد المجدوب', 'الشطايبي إنصاف', 'بن عبد الله وسيم'] },
+        '2_4': { group: 'المجموعة 3', students: ['واريلي أنس', 'أفيلال الطريبق صابر', 'الفجي حمزة', 'الصنهاجي محمد ياسين'] }
+      }
+    };
+
+    const DAYS_AR = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+    const STORAGE_KEY = 'sharif_idrissi_ppi_platform_v6';
+
+    let appState = { students: [], currentStudentId: '', profiles: {}, schedule: null, dailyJournal: [] };
+    let activeDomainId = 'D1';
+    let activeSubAxisId = 'D8-AR-READ';
+    let activeAssessmentPhase = 'pre'; // 'pre' | 'post'
+    let activityFilterMode = 'priority';
+    let currentOpenedActivity = null;
+    let currentActiveQuarter = 'Q1';
+    let editingCustomGoalId = null;
+
+    let currentJournalSlotKey = '';
+    let currentJournalGroupName = '';
+    let currentJournalSlotStudents = [];
+    let editingJournalEntryId = null;
+    let activeJournalStudentIdx = 0;
+    let draftGroupLessons = {};
+
+    let editingSlotKey = '';
+    let editingSlotTempStudents = [];
+
+    let radarChartInstance = null;
+    let barChartInstance = null;
+
+    window.onload = function () {
+      loadAppState();
+      populateDomainFilters();
+      renderStudentSelector();
+      loadStudentIntoUI(appState.currentStudentId);
+      renderDomainTabs();
+      renderAssessmentIndicators();
+      renderWeeklySchedule();
+      renderDailyJournalList();
+    };
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sharif_idrissi_ppi_platform_v5');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.students = Array.isArray(parsed.students) && parsed.students.length ? parsed.students : JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+          appState.currentStudentId = parsed.currentStudentId || appState.students[0].id;
+          appState.profiles = parsed.profiles || {};
+          appState.schedule = parsed.schedule || JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_DATA));
+          appState.dailyJournal = Array.isArray(parsed.dailyJournal) ? parsed.dailyJournal : [];
+        } else {
+          appState.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+          appState.currentStudentId = appState.students[0].id;
+          appState.schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_DATA));
+          appState.dailyJournal = [];
+        }
+      } catch (e) {
+        appState.students = JSON.parse(JSON.stringify(DEFAULT_STUDENTS));
+        appState.currentStudentId = appState.students[0].id;
+        appState.schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE_DATA));
+        appState.dailyJournal = [];
+      }
+      ensureStudentProfile(appState.currentStudentId);
+      saveAppState();
+    }
+
+    function saveAppState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function ensureStudentProfile(studentId) {
+      if (!appState.profiles[studentId]) {
+        appState.profiles[studentId] = {
+          scores: {}, postScores: {}, customGoals: [], monthlyTracking: {},
+          quarterlyTracking: {
+            Q1: { label: 'الفترة 1 (شتنبر - نونبر)', achievedGoals: '', summary: '', progressPct: '', recommendations: '' },
+            Q2: { label: 'الفترة 2 (دجنبر - فبراير)', achievedGoals: '', summary: '', progressPct: '', recommendations: '' },
+            Q3: { label: 'الفترة 3 (مارس - ماي)', achievedGoals: '', summary: '', progressPct: '', recommendations: '' }
+          },
+          ppiData: { improvementIndicators: '', conclusions: '', teacherRecommendations: '', familyRecommendations: '' }
+        };
+      }
+      const p = appState.profiles[studentId];
+      if (!p.scores) p.scores = {};
+      if (!p.postScores) p.postScores = {};
+      if (!p.customGoals) p.customGoals = [];
+      if (!p.monthlyTracking) p.monthlyTracking = {};
+      if (!p.quarterlyTracking) {
+        p.quarterlyTracking = {
+          Q1: { label: 'الفترة 1 (شتنبر - نونبر)', achievedGoals: '', summary: '', progressPct: '', recommendations: '' },
+          Q2: { label: 'الفترة 2 (دجنبر - فبراير)', achievedGoals: '', summary: '', progressPct: '', recommendations: '' },
+          Q3: { label: 'الفترة 3 (مارس - ماي)', achievedGoals: '', summary: '', progressPct: '', recommendations: '' }
+        };
+      }
+      if (!p.ppiData) p.ppiData = { improvementIndicators: '', conclusions: '', teacherRecommendations: '', familyRecommendations: '' };
+      return p;
+    }
+
+    function getCurrentStudent() {
+      return appState.students.find(s => s.id === appState.currentStudentId) || appState.students[0];
+    }
+
+    function getCurrentProfile() {
+      return ensureStudentProfile(appState.currentStudentId);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // ================= النسخ الاحتياطي وتصدير Excel =================
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `نسخة_احتياطية_قاعة_الموارد_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية (JSON) بنجاح');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.students)) {
+            appState = parsed;
+            if (!appState.currentStudentId && appState.students.length) {
+              appState.currentStudentId = appState.students[0].id;
+            }
+            ensureStudentProfile(appState.currentStudentId);
+            saveAppState();
+            renderStudentSelector();
+            loadStudentIntoUI(appState.currentStudentId);
+            renderAssessmentIndicators();
+            renderWeeklySchedule();
+            renderDailyJournalList();
+            showToast('تم استيراد النسخة الاحتياطية واسترجاع البيانات بنجاح');
+          } else {
+            showToast('الملف غير صالح!');
+          }
+        } catch (err) {
+          showToast('حدث خطأ أثناء قراءة الملف');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function exportStudentsCSV() {
+      let csv = '\uFEFFالاسم الكامل,رقم مسار,المؤسسة الدامجة,المستوى الدراسي,التشخيص,الدرجة,الحاجة لـ AVS,نسبة التقييم القبلي (%),نسبة التقييم البعدي (%),أيام الحضور,أيام الغياب\n';
+      appState.students.forEach(st => {
+        const prof = ensureStudentProfile(st.id);
+        const preStats = computeStudentStats(prof, 'scores');
+        const postStats = computeStudentStats(prof, 'postScores');
+        const att = getStudentAttendance(st.name);
+        csv += `"${st.name}","${st.massar}","${st.school}","${st.grade}","${st.diagnosis}","${st.severity}","${st.avs}",${preStats.overallPct},${postStats.overallPct},${att.present},${att.absent}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `لائحة_تلاميذ_قاعة_الموارد_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير لائحة التلاميذ والإحصائيات بصيغة CSV (Excel)');
+    }
+
+    // ================= إدارة التلاميذ =================
+    function renderStudentSelector(filterText = '') {
+      const sel = document.getElementById('student-selector');
+      const ft = (filterText || '').trim().toLowerCase();
+      const filtered = appState.students.filter(st => !ft || st.name.toLowerCase().includes(ft) || (st.massar || '').toLowerCase().includes(ft));
+      sel.innerHTML = filtered.map((st, idx) =>
+        `<option value="${st.id}" ${st.id === appState.currentStudentId ? 'selected' : ''}>${idx + 1}. ${st.name} (${st.massar})</option>`
+      ).join('');
+    }
+
+    function filterStudentSelector(val) { renderStudentSelector(val); }
+
+    function switchStudent(studentId) {
+      if (!studentId) return;
+      appState.currentStudentId = studentId;
+      ensureStudentProfile(studentId);
+      saveAppState();
+      loadStudentIntoUI(studentId);
+      renderAssessmentIndicators();
+      renderStatsTab();
+      renderIEPGoals();
+      loadQuarterIntoUI(currentActiveQuarter);
+      renderActivitiesLibrary();
+      renderPPITab();
+    }
+
+    function getStudentAttendance(studentName) {
+      let present = 0, absent = 0;
+      appState.dailyJournal.forEach(entry => {
+        const l = entry.lessons.find(x => x.studentName === studentName);
+        if (l) {
+          if (l.status === 'غائب') absent++;
+          else present++;
+        }
+      });
+      return { present, absent };
+    }
+
+    function loadStudentIntoUI(studentId) {
+      const st = appState.students.find(s => s.id === studentId);
+      if (!st) return;
+      document.getElementById('info-name').value = st.name || '';
+      document.getElementById('info-massar').value = st.massar || '';
+      document.getElementById('info-school').value = st.school || '';
+      document.getElementById('info-grade').value = st.grade || '';
+      document.getElementById('info-diagnosis').value = st.diagnosis || '';
+      document.getElementById('info-severity').value = st.severity || 'متوسطة';
+      document.getElementById('info-avs').value = st.avs || 'لا';
+
+      const badge = document.getElementById('badge-avs');
+      if (st.avs === 'نعم') {
+        badge.textContent = '🧑‍🤝‍🧑 مرافق الحياة المدرسية (AVS: نعم)';
+        badge.className = 'text-xs font-black px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300';
+      } else {
+        badge.textContent = 'مستقل بدون مرافق (AVS: لا)';
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800';
+      }
+
+      const att = getStudentAttendance(st.name);
+      document.getElementById('badge-attendance').textContent = `الحضور: ${att.present} | الغياب: ${att.absent}`;
+    }
+
+    function updateStudentField(field, value) {
+      const st = getCurrentStudent();
+      if (!st) return;
+      st[field] = value;
+      saveAppState();
+      renderStudentSelector(document.getElementById('student-search-input').value);
+      loadStudentIntoUI(st.id);
+      if (!document.getElementById('tab-ppi').classList.contains('hidden')) renderPPITab();
+    }
+
+    function deleteCurrentStudent() {
+      if (appState.students.length <= 1) {
+        showToast('لا يمكن حذف آخر تلميذ في المنصة');
+        return;
+      }
+      const st = getCurrentStudent();
+      if (!confirm(`هل أنت متأكد من حذف ملف التلميذ(ة) "${st.name}" نهائياً؟`)) return;
+      appState.students = appState.students.filter(s => s.id !== st.id);
+      delete appState.profiles[st.id];
+      appState.currentStudentId = appState.students[0].id;
+      saveAppState();
+      renderStudentSelector();
+      switchStudent(appState.currentStudentId);
+      showToast('تم حذف ملف التلميذ(ة) بنجاح');
+    }
+
+    function syncDefaultStudents() {
+      DEFAULT_STUDENTS.forEach(defSt => {
+        const existing = appState.students.find(s => s.id === defSt.id || s.massar === defSt.massar);
+        if (existing) Object.assign(existing, defSt);
+        else appState.students.push({ ...defSt });
+        ensureStudentProfile(defSt.id);
+      });
+      saveAppState();
+      renderStudentSelector();
+      loadStudentIntoUI(appState.currentStudentId);
+      showToast('تمت مزامنة لائحة التلاميذ المستفيدين (23 تلميذاً) بنجاح');
+    }
+
+    function openNewStudentModal() { document.getElementById('new-student-modal').classList.remove('hidden'); }
+
+    function createNewStudent() {
+      const name = document.getElementById('new-st-name').value.trim();
+      if (!name) { showToast('يرجى إدخال اسم المتعلم(ة)'); return; }
+      const newId = 'st_' + Date.now();
+      const newSt = {
+        id: newId, name,
+        massar: document.getElementById('new-st-massar').value.trim() || 'A000000000',
+        school: document.getElementById('new-st-school').value.trim() || 'الشريف الإدريسي',
+        grade: document.getElementById('new-st-grade').value.trim() || 'الثالث',
+        diagnosis: document.getElementById('new-st-diagnosis').value.trim() || 'اضطراب طيف التوحد',
+        severity: document.getElementById('new-st-severity').value,
+        avs: document.getElementById('new-st-avs').value
+      };
+      appState.students.push(newSt);
+      ensureStudentProfile(newId);
+      closeModal('new-student-modal');
+      document.getElementById('new-st-name').value = '';
+      switchStudent(newId);
+      renderStudentSelector();
+      showToast('تم إنشاء ملف التلميذ(ة) الجديد بنجاح');
+    }
+
+    // ================= التنقل =================
+    function switchMainTab(tabName) {
+      ['assessment', 'stats', 'iep', 'activities', 'schedule', 'ppi'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        const btn = document.getElementById('nav-' + t);
+        if (t === tabName) {
+          el.classList.remove('hidden');
+          btn.className = t === 'ppi'
+            ? 'ppi-tab-active px-4 py-2.5 rounded-xl text-sm font-black transition flex items-center gap-2 mr-auto'
+            : 'tab-btn-active px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2';
+        } else {
+          el.classList.add('hidden');
+          btn.className = t === 'ppi'
+            ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border-2 border-emerald-400 px-4 py-2.5 rounded-xl text-sm font-black transition flex items-center gap-2 mr-auto'
+            : 'bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-extrabold transition flex items-center gap-2';
+        }
+      });
+      if (tabName === 'stats') renderStatsTab();
+      if (tabName === 'iep') { renderIEPGoals(); loadQuarterIntoUI(currentActiveQuarter); }
+      if (tabName === 'activities') renderActivitiesLibrary();
+      if (tabName === 'schedule') { renderWeeklySchedule(); renderDailyJournalList(); }
+      if (tabName === 'ppi') renderPPITab();
+    }
+
+    // ================= القسم 1: التقييم (قبلي / بعدي) =================
+    function setAssessmentPhase(phase) {
+      activeAssessmentPhase = phase;
+      document.getElementById('phase-btn-pre').className = phase === 'pre'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-blue-700 text-white shadow transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:bg-slate-200 transition';
+      document.getElementById('phase-btn-post').className = phase === 'post'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-black bg-indigo-700 text-white shadow transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-black text-slate-700 hover:bg-slate-200 transition';
+      document.getElementById('active-phase-label').textContent = phase === 'pre' ? 'نسبة الإتقان (قبلي)' : 'نسبة الإتقان (بعدي)';
+      renderAssessmentIndicators();
+    }
+
+    function renderDomainTabs() {
+      const container = document.getElementById('domain-tabs-container');
+      container.innerHTML = ASSESSMENT_DOMAINS.map((d, idx) =>
+        `<button onclick="selectDomain('${d.id}')" class="px-3.5 py-2 rounded-xl text-xs font-black transition ${d.id === activeDomainId ? 'bg-blue-700 text-white shadow' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">${idx + 1}. ${d.title}</button>`
+      ).join('');
+    }
+
+    function selectDomain(domainId) { activeDomainId = domainId; renderDomainTabs(); renderAssessmentIndicators(); }
+    function selectSubAxis(subId) { activeSubAxisId = subId; renderAssessmentIndicators(); }
+
+    function getActiveDomainObject() {
+      const domain = ASSESSMENT_DOMAINS.find(d => d.id === activeDomainId) || ASSESSMENT_DOMAINS[0];
+      if (domain.hasSubAxes) {
+        const sub = domain.subAxes.find(s => s.id === activeSubAxisId) || domain.subAxes[0];
+        return { parentDomain: domain, id: sub.id, title: `${domain.title} - ${sub.title}`, desc: domain.desc, indicators: sub.indicators, isFrench: !!sub.isFrench };
+      }
+      return { parentDomain: domain, id: domain.id, title: domain.title, desc: domain.desc, indicators: domain.indicators, isFrench: false };
+    }
+
+    function renderAssessmentIndicators() {
+      const domain = ASSESSMENT_DOMAINS.find(d => d.id === activeDomainId) || ASSESSMENT_DOMAINS[0];
+      const subContainer = document.getElementById('subaxis-tabs-container');
+      if (domain.hasSubAxes) {
+        subContainer.classList.remove('hidden'); subContainer.classList.add('flex');
+        subContainer.innerHTML = domain.subAxes.map(sub =>
+          `<button onclick="selectSubAxis('${sub.id}')" class="px-3 py-1.5 rounded-lg text-xs font-black transition ${sub.id === activeSubAxisId ? 'bg-indigo-600 text-white shadow' : 'bg-white text-indigo-900 border border-indigo-200'}">${sub.title}</button>`
+        ).join('');
+      } else { subContainer.classList.add('hidden'); subContainer.classList.remove('flex'); }
+
+      const activeObj = getActiveDomainObject();
+      const profile = getCurrentProfile();
+      const scoreMap = activeAssessmentPhase === 'pre' ? profile.scores : profile.postScores;
+
+      document.getElementById('active-domain-badge').textContent = activeObj.id;
+      document.getElementById('active-domain-title').textContent = activeObj.title;
+      document.getElementById('active-domain-desc').textContent = activeObj.desc;
+
+      let earned = 0;
+      const maxPts = activeObj.indicators.length * 2;
+      document.getElementById('indicators-list').innerHTML = activeObj.indicators.map((indText, idx) => {
+        const key = `${activeObj.id}_${idx}`;
+        const val = scoreMap[key];
+        if (typeof val === 'number') earned += val;
+        const dirAttr = activeObj.isFrench ? 'dir="ltr" class="text-left font-sans font-semibold text-slate-800 flex-1"' : 'class="font-bold text-slate-800 flex-1"';
+        return `<div class="bg-slate-50 hover:bg-blue-50/40 border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition">
+          <div class="flex items-start gap-2.5 flex-1">
+            <span class="bg-slate-200 text-slate-700 text-xs font-black w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <p ${dirAttr}>${indText}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+            <button onclick="setIndicatorScore('${key}', 0)" class="px-3 py-1.5 rounded-xl text-xs font-black transition ${val === 0 ? 'bg-rose-600 text-white shadow' : 'bg-white border border-slate-300 text-slate-600 hover:bg-rose-50'}">0 (غير مكتسب)</button>
+            <button onclick="setIndicatorScore('${key}', 1)" class="px-3 py-1.5 rounded-xl text-xs font-black transition ${val === 1 ? 'bg-amber-500 text-white shadow' : 'bg-white border border-slate-300 text-slate-600 hover:bg-amber-50'}">1 (في طور)</button>
+            <button onclick="setIndicatorScore('${key}', 2)" class="px-3 py-1.5 rounded-xl text-xs font-black transition ${val === 2 ? 'bg-emerald-600 text-white shadow' : 'bg-white border border-slate-300 text-slate-600 hover:bg-emerald-50'}">2 (مكتسب)</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('active-domain-score').textContent = `${maxPts > 0 ? Math.round((earned / maxPts) * 100) : 0}%`;
+    }
+
+    function setIndicatorScore(key, score) {
+      const profile = getCurrentProfile();
+      if (activeAssessmentPhase === 'pre') profile.scores[key] = score;
+      else profile.postScores[key] = score;
+      saveAppState();
+      renderAssessmentIndicators();
+    }
+
+    function fillSampleAssessment() {
+      const profile = getCurrentProfile();
+      const map = activeAssessmentPhase === 'pre' ? profile.scores : profile.postScores;
+      getAllFlattenedAxes().forEach(axis => {
+        axis.indicators.forEach((_, idx) => {
+          const key = `${axis.id}_${idx}`;
+          if (typeof map[key] !== 'number') {
+            map[key] = activeAssessmentPhase === 'pre' ? (idx < 3 ? 2 : (idx < 6 ? 1 : 0)) : (idx < 5 ? 2 : 1);
+          }
+        });
+      });
+      saveAppState();
+      renderAssessmentIndicators();
+      showToast('تم ملء المؤشرات غير المقيمة بقيم تجريبية');
+    }
+
+    function getAllFlattenedAxes() {
+      const result = [];
+      ASSESSMENT_DOMAINS.forEach(d => {
+        if (d.hasSubAxes) {
+          d.subAxes.forEach(sub => result.push({ id: sub.id, title: `${d.title} (${sub.title})`, shortTitle: sub.title, indicators: sub.indicators, isFrench: !!sub.isFrench }));
+        } else {
+          result.push({ id: d.id, title: d.title, shortTitle: d.title, indicators: d.indicators, isFrench: false });
+        }
+      });
+      return result;
+    }
+
+    function computeStudentStats(profile, mapName = 'scores') {
+      const scoreMap = profile[mapName] || {};
+      let totalMax = 0, totalEarned = 0, count0 = 0, count1 = 0, count2 = 0;
+      const domainStats = [];
+      ASSESSMENT_DOMAINS.forEach(d => {
+        let dMax = 0, dEarned = 0;
+        const axes = d.hasSubAxes ? d.subAxes : [d];
+        axes.forEach(ax => {
+          ax.indicators.forEach((_, idx) => {
+            dMax += 2;
+            const s = scoreMap[`${ax.id}_${idx}`];
+            if (s === 2) { dEarned += 2; count2++; }
+            else if (s === 1) { dEarned += 1; count1++; }
+            else if (s === 0) { count0++; }
+          });
+        });
+        totalMax += dMax; totalEarned += dEarned;
+        domainStats.push({ id: d.id, title: d.title, earned: dEarned, max: dMax, pct: dMax > 0 ? Math.round((dEarned / dMax) * 100) : 0 });
+      });
+      return { totalMax, totalEarned, overallPct: totalMax > 0 ? Math.round((totalEarned / totalMax) * 100) : 0, count0, count1, count2, domainStats };
+    }
+
+    function printCurrentDomainReport() {
+      const st = getCurrentStudent();
+      const profile = getCurrentProfile();
+      const activeObj = getActiveDomainObject();
+      let earnedPre = 0, earnedPost = 0;
+      const maxPts = activeObj.indicators.length * 2;
+      const rows = activeObj.indicators.map((ind, idx) => {
+        const s1 = profile.scores[`${activeObj.id}_${idx}`];
+        const s2 = profile.postScores[`${activeObj.id}_${idx}`];
+        if (typeof s1 === 'number') earnedPre += s1;
+        if (typeof s2 === 'number') earnedPost += s2;
+        const lbl = s => s === 2 ? '2 - مكتسب' : (s === 1 ? '1 - في طور الاكتساب' : (s === 0 ? '0 - غير مكتسب' : '-'));
+        return `<tr><td style="text-align:center;">${idx + 1}</td><td style="${activeObj.isFrench ? 'direction:ltr; text-align:left;' : ''}">${ind}</td><td style="text-align:center;font-weight:bold;">${lbl(s1)}</td><td style="text-align:center;font-weight:bold;">${lbl(s2)}</td></tr>`;
+      }).join('');
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>تقرير تقييم مجال - ${st.name}</title>
+      <style>body{font-family:'Tajawal',Arial,sans-serif;padding:24px;color:#0f172a} table{width:100%;border-collapse:collapse;margin-top:14px} th,td{border:1px solid #475569;padding:8px;font-size:13px} th{background:#1e3a8a;color:#fff} tr{page-break-inside:avoid;}</style></head>
+      <body>
+        <div style="text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;">
+          <h3 style="margin:0;">${OFFICIAL_MINISTRY_HEADER}</h3>
+          <p style="margin:4px 0;">قاعة الموارد للتأهيل والدعم - مدرسة الشريف الإدريسي (طنجة أصيلة)</p>
+          <h2 style="margin:8px 0;color:#1e3a8a;">تقرير التقييم الفردي لمجال: ${activeObj.title}</h2>
+        </div>
+        <p><strong>المتعلم(ة):</strong> ${st.name} | <strong>رقم مسار:</strong> ${st.massar} | <strong>المستوى:</strong> ${st.grade}</p>
+        <p><strong>القبلي:</strong> ${maxPts ? Math.round(earnedPre / maxPts * 100) : 0}% &nbsp;|&nbsp; <strong>البعدي:</strong> ${maxPts ? Math.round(earnedPost / maxPts * 100) : 0}%</p>
+        <table><thead><tr><th style="width:45px;">ر.ت</th><th>مؤشرات الكفاية</th><th style="width:130px;">قبلي</th><th style="width:130px;">بعدي</th></tr></thead><tbody>${rows}</tbody></table>
+        <div style="margin-top:30px;display:flex;justify-content:space-between;"><span>توقيع مشرف قاعة الموارد: ذ. فيصل المرابطي</span><span>توقيع السيد(ة) المدير(ة):</span></div>
+      </body></html>`;
+      openPrintWindow(html);
+    }
+
+    // ================= القسم 2: الإحصائيات والمخططات =================
+    function renderStatsTab() {
+      const profile = getCurrentProfile();
+      const preStats = computeStudentStats(profile, 'scores');
+      const postStats = computeStudentStats(profile, 'postScores');
+      const diff = postStats.overallPct - preStats.overallPct;
+
+      document.getElementById('stat-overall-pct').textContent = `${preStats.overallPct}%`;
+      document.getElementById('stat-overall-pts').textContent = `${preStats.totalEarned} من ${preStats.totalMax} نقطة`;
+      document.getElementById('stat-post-pct').textContent = `${postStats.overallPct}%`;
+      document.getElementById('stat-growth-diff').textContent = `الفارق: ${diff >= 0 ? '+' : ''}${diff}%`;
+      document.getElementById('stat-count-2').textContent = preStats.count2;
+      document.getElementById('stat-count-0').textContent = preStats.count0;
+      document.getElementById('stat-count-1-sub').textContent = `في طور الاكتساب (1): ${preStats.count1}`;
+
+      const labels = preStats.domainStats.map(d => d.title);
+      const preData = preStats.domainStats.map(d => d.pct);
+      const postData = postStats.domainStats.map(d => d.pct);
+
+      if (typeof Chart !== 'undefined') {
+        const ctxRadar = document.getElementById('domainsRadarChart').getContext('2d');
+        if (radarChartInstance) radarChartInstance.destroy();
+        radarChartInstance = new Chart(ctxRadar, {
+          type: 'radar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'التقييم القبلي (%)', data: preData, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.2)', borderWidth: 2 },
+              { label: 'التقييم البعدي (%)', data: postData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.2)', borderWidth: 2 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100 } } }
+        });
+
+        const ctxBar = document.getElementById('domainsBarChart').getContext('2d');
+        if (barChartInstance) barChartInstance.destroy();
+        barChartInstance = new Chart(ctxBar, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'قبلي (%)', data: preData, backgroundColor: '#3b82f6', borderRadius: 6 },
+              { label: 'بعدي (%)', data: postData, backgroundColor: '#10b981', borderRadius: 6 }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+        });
+      }
+
+      document.getElementById('stats-bars-container').innerHTML = preStats.domainStats.map((ds, i) => {
+        const p2 = postStats.domainStats[i].pct;
+        return `<div>
+          <div class="flex justify-between text-xs font-bold mb-1">
+            <span class="text-slate-800">${ds.title}</span>
+            <span class="text-slate-600">قبلي: ${ds.pct}% | بعدي: ${p2}%</span>
+          </div>
+          <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200 mb-1">
+            <div class="bg-blue-500 h-full rounded-full" style="width:${ds.pct}%"></div>
+          </div>
+          <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden border border-slate-200">
+            <div class="bg-emerald-500 h-full rounded-full" style="width:${p2}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ================= القسم 3: الأهداف الإجرائية =================
+    function getGeneratedGoalsForProfile(profile) {
+      const goals = [];
+      getAllFlattenedAxes().forEach(axis => {
+        axis.indicators.forEach((indText, idx) => {
+          const key = `${axis.id}_${idx}`;
+          const score = profile.scores[key];
+          if (score === 0 || score === 1) {
+            const operationalGoal = axis.isFrench
+              ? `L'élève sera capable de : ${indText.charAt(0).toLowerCase() + indText.slice(1)}`
+              : `أن يتمكن المتعلم(ة) من أن ${indText}`;
+            goals.push({ id: 'GOAL_' + key, domainId: axis.id, domainTitle: axis.title, priority: score, isFrench: axis.isFrench, text: operationalGoal, means: axis.isFrench ? 'Cartes illustrées - Réussite 80%' : 'بطاقات مصورة، أنشطة محسوسة - معيار الإتقان 80%' });
+          }
+        });
+      });
+      (profile.customGoals || []).forEach(cg => {
+        goals.push({ id: cg.id, domainId: cg.domainId, domainTitle: cg.domainTitle, priority: 0, isFrench: cg.domainId === 'D8-FR', text: cg.text, means: cg.means, isCustom: true });
+      });
+      return goals;
+    }
+
+    function renderIEPGoals() {
+      const profile = getCurrentProfile();
+      const filter = document.getElementById('iep-filter').value;
+      let goals = getGeneratedGoalsForProfile(profile);
+      if (filter !== 'all') goals = goals.filter(g => String(g.priority) === filter);
+
+      const container = document.getElementById('iep-goals-container');
+      if (goals.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-bold">لا توجد أهداف مسجلة حالياً ضمن هذا الفلتر.</div>`;
+        return;
+      }
+
+      container.innerHTML = goals.map((g, idx) => {
+        const track = profile.monthlyTracking[g.id] || { sessions: [false,false,false,false,false,false,false,false], status: 'قيد التنفيذ', note: '' };
+        const doneCount = track.sessions.filter(Boolean).length;
+        const badgeClass = g.priority === 0 ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800';
+        const checksHTML = track.sessions.map((checked, sIdx) => `
+          <label class="flex flex-col items-center gap-0.5 cursor-pointer bg-slate-50 px-2 py-1 rounded-lg border ${checked ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200'}">
+            <span class="text-[10px] font-bold text-slate-500">ح${sIdx + 1}</span>
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleMonthlySession('${g.id}', ${sIdx}, this.checked)" class="accent-emerald-600 w-3.5 h-3.5" />
+          </label>`).join('');
+
+        const customBtns = g.isCustom ? `
+          <button onclick="editCustomGoal('${g.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold px-2.5 py-1.5 rounded-xl">✎</button>
+          <button onclick="deleteCustomGoal('${g.id}')" class="bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold px-2.5 py-1.5 rounded-xl">🗑️</button>` : '';
+
+        return `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-xs font-black text-blue-800 bg-blue-50 px-2.5 py-0.5 rounded-lg">${idx + 1}. ${g.domainTitle}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg ${badgeClass}">${g.isCustom ? 'هدف خاص' : (g.priority === 0 ? 'أولوية قصوى (0)' : 'تعزيز واكتساب (1)')}</span>
+              </div>
+              <p dir="${g.isFrench ? 'ltr' : 'rtl'}" class="text-sm font-black text-slate-800">${g.text}</p>
+              <p dir="${g.isFrench ? 'ltr' : 'rtl'}" class="text-xs text-slate-500 mt-0.5">الوسائل والمعيار: ${g.means}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${customBtns}
+              <select onchange="updateGoalStatus('${g.id}', this.value)" class="bg-slate-100 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-black ${track.status === 'متقن' ? 'text-emerald-700 bg-emerald-50' : 'text-slate-700'}">
+                <option value="قيد التنفيذ" ${track.status === 'قيد التنفيذ' ? 'selected' : ''}>⏳ قيد التنفيذ</option>
+                <option value="تحسن جزئي" ${track.status === 'تحسن جزئي' ? 'selected' : ''}>📈 تحسن جزئي</option>
+                <option value="متقن" ${track.status === 'متقن' ? 'selected' : ''}>✅ متقن</option>
+              </select>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-600 ml-1">التتبع الشهري (${doneCount}/8):</span>${checksHTML}
+            </div>
+            <input type="text" value="${track.note || ''}" oninput="updateGoalNote('${g.id}', this.value)" placeholder="ملاحظة التتبع الشهري..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs" />
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function toggleMonthlySession(goalId, sIdx, checked) {
+      const profile = getCurrentProfile();
+      if (!profile.monthlyTracking[goalId]) profile.monthlyTracking[goalId] = { sessions: [false,false,false,false,false,false,false,false], status: 'قيد التنفيذ', note: '' };
+      profile.monthlyTracking[goalId].sessions[sIdx] = checked;
+      if (profile.monthlyTracking[goalId].sessions.filter(Boolean).length >= 6 && profile.monthlyTracking[goalId].status === 'قيد التنفيذ') profile.monthlyTracking[goalId].status = 'متقن';
+      saveAppState(); renderIEPGoals();
+    }
+    function updateGoalStatus(goalId, status) {
+      const profile = getCurrentProfile();
+      if (!profile.monthlyTracking[goalId]) profile.monthlyTracking[goalId] = { sessions: [false,false,false,false,false,false,false,false], status, note: '' };
+      else profile.monthlyTracking[goalId].status = status;
+      saveAppState(); renderIEPGoals();
+    }
+    function updateGoalNote(goalId, note) {
+      const profile = getCurrentProfile();
+      if (!profile.monthlyTracking[goalId]) profile.monthlyTracking[goalId] = { sessions: [false,false,false,false,false,false,false,false], status: 'قيد التنفيذ', note };
+      else profile.monthlyTracking[goalId].note = note;
+      saveAppState();
+    }
+
+    function openCustomGoalModal() {
+      editingCustomGoalId = null;
+      document.getElementById('custom-goal-modal-title').textContent = 'إضافة هدف إجرائي مخصص للتلميذ';
+      document.getElementById('custom-goal-domain').innerHTML = getAllFlattenedAxes().map(a => `<option value="${a.id}">${a.title}</option>`).join('');
+      document.getElementById('custom-goal-text').value = '';
+      document.getElementById('custom-goal-means').value = '';
+      document.getElementById('custom-goal-modal').classList.remove('hidden');
+    }
+
+    function editCustomGoal(goalId) {
+      const profile = getCurrentProfile();
+      const cg = (profile.customGoals || []).find(g => g.id === goalId);
+      if (!cg) return;
+      editingCustomGoalId = goalId;
+      document.getElementById('custom-goal-modal-title').textContent = 'تعديل الهدف الإجرائي المخصص';
+      document.getElementById('custom-goal-domain').innerHTML = getAllFlattenedAxes().map(a => `<option value="${a.id}" ${a.id === cg.domainId ? 'selected' : ''}>${a.title}</option>`).join('');
+      document.getElementById('custom-goal-text').value = cg.text;
+      document.getElementById('custom-goal-means').value = cg.means;
+      document.getElementById('custom-goal-modal').classList.remove('hidden');
+    }
+
+    function deleteCustomGoal(goalId) {
+      if (!confirm('حذف هذا الهدف المخصص؟')) return;
+      const profile = getCurrentProfile();
+      profile.customGoals = (profile.customGoals || []).filter(g => g.id !== goalId);
+      saveAppState(); renderIEPGoals(); showToast('تم حذف الهدف المخصص');
+    }
+
+    function saveCustomGoal() {
+      const domainId = document.getElementById('custom-goal-domain').value;
+      const text = document.getElementById('custom-goal-text').value.trim();
+      const means = document.getElementById('custom-goal-means').value.trim() || 'وسائل متنوعة - معيار الإتقان 80%';
+      if (!text) { showToast('يرجى كتابة الهدف الإجرائي'); return; }
+      const axis = getAllFlattenedAxes().find(a => a.id === domainId);
+      const profile = getCurrentProfile();
+      if (editingCustomGoalId) {
+        const cg = profile.customGoals.find(g => g.id === editingCustomGoalId);
+        if (cg) { cg.domainId = domainId; cg.domainTitle = axis ? axis.title : domainId; cg.text = text; cg.means = means; }
+        showToast('تم تعديل الهدف الإجرائي بنجاح');
+      } else {
+        profile.customGoals.push({ id: 'CGOAL_' + Date.now(), domainId, domainTitle: axis ? axis.title : domainId, text, means });
+        showToast('تمت إضافة الهدف الإجرائي بنجاح');
+      }
+      saveAppState(); closeModal('custom-goal-modal'); renderIEPGoals();
+    }
+
+    function switchQuarter(qKey) {
+      currentActiveQuarter = qKey;
+      ['Q1', 'Q2', 'Q3'].forEach(k => {
+        document.getElementById('q-btn-' + k).className = k === qKey
+          ? 'px-3 py-1.5 rounded-xl text-xs font-black bg-indigo-600 text-white shadow'
+          : 'px-3 py-1.5 rounded-xl text-xs font-black bg-slate-100 text-slate-700';
+      });
+      loadQuarterIntoUI(qKey);
+    }
+
+    function loadQuarterIntoUI(qKey) {
+      const qData = getCurrentProfile().quarterlyTracking[qKey] || {};
+      document.getElementById('q-goals-text').value = qData.achievedGoals || '';
+      document.getElementById('q-summary-text').value = qData.summary || '';
+      document.getElementById('q-progress-num').value = qData.progressPct || '';
+      document.getElementById('q-recs-text').value = qData.recommendations || '';
+    }
+
+    function saveQuarterField(field, val) {
+      const profile = getCurrentProfile();
+      if (!profile.quarterlyTracking[currentActiveQuarter]) profile.quarterlyTracking[currentActiveQuarter] = {};
+      profile.quarterlyTracking[currentActiveQuarter][field] = val;
+      saveAppState();
+    }
+
+    function autoSyncQuarterFromMonthlyAndJournal() {
+      const st = getCurrentStudent();
+      const profile = getCurrentProfile();
+      const goals = getGeneratedGoalsForProfile(profile);
+      const studentJournalItems = getStudentJournalEntries(st.name);
+      const combined = [
+        ...goals.slice(0, 8).map(g => `• [${g.domainTitle}] ${g.text} (${profile.monthlyTracking[g.id]?.status || 'قيد التنفيذ'})`),
+        ...(studentJournalItems.length ? ['--- الأنشطة المنجزة في المذكرة اليومية ---', ...studentJournalItems.map(i => `• (${i.date}) ${i.activityTitle} - ${i.goal}`)] : [])
+      ].join('\n');
+      const masteredCount = goals.filter(g => profile.monthlyTracking[g.id]?.status === 'متقن').length;
+      const pct = goals.length > 0 ? Math.min(100, Math.round(((masteredCount + studentJournalItems.length * 0.5) / Math.max(goals.length, 1)) * 100)) : 50;
+      saveQuarterField('achievedGoals', combined);
+      saveQuarterField('progressPct', pct);
+      if (!profile.quarterlyTracking[currentActiveQuarter].summary) {
+        saveQuarterField('summary', `تم الاشتغال على ${goals.length} هدفاً إجرائياً وتنفيذ ${studentJournalItems.length} حصة تطبيقية في قاعة الموارد.`);
+      }
+      loadQuarterIntoUI(currentActiveQuarter);
+      showToast('تم تجميع الأهداف والأنشطة المنجزة تلقائياً');
+    }
+
+    // ================= القسم 4: مكتبة الأنشطة =================
+    function populateDomainFilters() {
+      document.getElementById('activity-domain-filter').innerHTML =
+        `<option value="all">جميع المجالات التربوية (9 محاور - 90 نشاطاً)</option>` +
+        getAllFlattenedAxes().map(a => `<option value="${a.id}">${a.title}</option>`).join('');
+    }
+
+    function setActivityFilterMode(mode) {
+      activityFilterMode = mode;
+      document.getElementById('btn-act-priority').className = mode === 'priority' ? 'bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow' : 'bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl';
+      document.getElementById('btn-act-all').className = mode === 'all' ? 'bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow' : 'bg-slate-100 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl';
+      renderActivitiesLibrary();
+    }
+
+    function renderActivitiesLibrary() {
+      const profile = getCurrentProfile();
+      const search = (document.getElementById('activity-search').value || '').trim().toLowerCase();
+      const domainFilter = document.getElementById('activity-domain-filter').value;
+      const axes = getAllFlattenedAxes();
+      const priorityScores = {};
+      axes.forEach(a => {
+        let p = 0;
+        a.indicators.forEach((_, idx) => { const s = profile.scores[`${a.id}_${idx}`]; if (s === 0) p += 3; else if (s === 1) p += 1; });
+        priorityScores[a.id] = p;
+      });
+      let list = ACTIVITIES_DB.map(act => {
+        const ax = axes.find(a => a.id === act.domainId);
+        return { ...act, domainTitle: ax ? ax.title : act.domainId, isFrench: ax ? ax.isFrench : false, priorityWeight: priorityScores[act.domainId] || 0 };
+      });
+      if (domainFilter !== 'all') list = list.filter(a => a.domainId === domainFilter);
+      if (activityFilterMode === 'priority') { const pl = list.filter(a => a.priorityWeight > 0); if (pl.length) list = pl.sort((a,b) => b.priorityWeight - a.priorityWeight); }
+      if (search) list = list.filter(a => a.title.toLowerCase().includes(search) || a.tools.toLowerCase().includes(search) || a.domainTitle.toLowerCase().includes(search));
+      document.getElementById('activities-count-badge').textContent = list.length;
+      document.getElementById('activities-grid').innerHTML = list.map(act => `
+        <div class="bg-slate-50 hover:bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-4 flex flex-col justify-between transition shadow-sm">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-black text-blue-800 bg-blue-100 px-2.5 py-0.5 rounded-lg">${act.domainTitle}</span>
+              ${act.priorityWeight >= 3 ? '<span class="text-[10px] font-black bg-rose-100 text-rose-800 px-2 py-0.5 rounded-md">⚡ أولوية</span>' : `<span class="text-[11px] text-slate-400 font-bold">#${act.number}</span>`}
+            </div>
+            <h4 dir="${act.isFrench ? 'ltr' : 'rtl'}" class="text-sm font-black text-slate-800 mb-1.5">${act.title}</h4>
+            <p dir="${act.isFrench ? 'ltr' : 'rtl'}" class="text-xs text-slate-600 line-clamp-2 mb-3"><strong>الوسائل:</strong> ${act.tools}</p>
+          </div>
+          <button onclick="openActivityCardModal('${act.id}')" class="w-full bg-slate-900 hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-xl transition">📄 فتح البطاقة التقنية المفصلة</button>
+        </div>`).join('');
+    }
+
+    function openActivityCardModal(actId) {
+      const act = ACTIVITIES_DB.find(a => a.id === actId);
+      if (!act) return;
+      const ax = getAllFlattenedAxes().find(a => a.id === act.domainId);
+      currentOpenedActivity = { ...act, domainTitle: ax ? ax.title : act.domainId, isFrench: ax ? ax.isFrench : false };
+      document.getElementById('modal-act-domain').textContent = currentOpenedActivity.domainTitle;
+      document.getElementById('modal-act-title').textContent = currentOpenedActivity.title;
+      const dir = currentOpenedActivity.isFrench ? 'ltr' : 'rtl';
+      document.getElementById('modal-act-body').innerHTML = `
+        <div dir="${dir}" class="space-y-3">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5"><strong>🧰 الوسائل الديداكتيكية:</strong> ${act.tools}</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5"><strong>1. التهيئة:</strong> ${act.prep}</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5"><strong>2. النمذجة:</strong> ${act.model}</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5"><strong>3. الممارسة الموجهة:</strong> ${act.guided}</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5"><strong>4. الممارسة المستقلة:</strong> ${act.indep}</div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5"><strong>✅ 5. التقويم ومعيار التحقق:</strong> ${act.eval}</div>
+        </div>`;
+      document.getElementById('activity-card-modal').classList.remove('hidden');
+    }
+
+    function printCurrentActivityCard() {
+      if (!currentOpenedActivity) return;
+      const act = currentOpenedActivity;
+      const st = getCurrentStudent();
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>بطاقة تقنية - ${act.title}</title>
+      <style>body{font-family:'Tajawal',Arial,sans-serif;padding:24px;color:#0f172a} .box{border:1px solid #64748b;border-radius:10px;padding:12px;margin-bottom:10px;page-break-inside:avoid;}</style></head>
+      <body>
+        <h4 style="text-align:center;margin:0;color:#1e3a8a;">${OFFICIAL_MINISTRY_HEADER}</h4>
+        <h3 style="text-align:center;margin:4px 0;">قاعة الموارد للتأهيل والدعم - مدرسة الشريف الإدريسي</h3>
+        <h2 style="text-align:center;color:#047857;margin:6px 0 14px;">بطاقة تقنية لنشاط تربوي علاجي</h2>
+        <p><strong>المجال:</strong> ${act.domainTitle} | <strong>المتعلم(ة):</strong> ${st.name} (${st.massar})</p>
+        <div dir="${act.isFrench ? 'ltr' : 'rtl'}">
+          <h3 style="background:#e2e8f0;padding:8px;border-radius:8px;">${act.title}</h3>
+          <div class="box"><strong>الوسائل:</strong> ${act.tools}</div>
+          <div class="box"><strong>1. التهيئة:</strong> ${act.prep}</div>
+          <div class="box"><strong>2. النمذجة:</strong> ${act.model}</div>
+          <div class="box"><strong>3. الممارسة الموجهة:</strong> ${act.guided}</div>
+          <div class="box"><strong>4. الممارسة المستقلة:</strong> ${act.indep}</div>
+          <div class="box" style="background:#ecfdf5;"><strong>5. التقويم:</strong> ${act.eval}</div>
+        </div>
+      </body></html>`;
+      openPrintWindow(html);
+    }
+
+    // ================= القسم 5: جدول الحصص والمذكرة اليومية =================
+    function renderWeeklySchedule() {
+      const sched = appState.schedule;
+      document.getElementById('weekly-schedule-body').innerHTML = sched.times.map((tRow, rIdx) => {
+        const daysCells = DAYS_AR.map((_, dIdx) => {
+          const slotKey = `${rIdx}_${dIdx}`;
+          const slot = sched.slots[slotKey] || { group: '', students: [] };
+          if (!slot.group) return `<td class="border border-slate-300 p-2 bg-slate-50 align-middle"><button onclick="openEditSlotModal('${slotKey}')" class="text-slate-400 hover:text-blue-600 text-xs font-bold">+ إضافة مجموعة</button></td>`;
+          return `<td class="border border-slate-300 p-2 bg-blue-50/40 align-top">
+            <div class="flex items-center justify-between mb-1.5 pb-1 border-b border-blue-200">
+              <span class="font-black text-blue-900 text-xs">${slot.group}</span>
+              <button onclick="openEditSlotModal('${slotKey}')" class="text-slate-500 hover:text-blue-700 text-[11px] font-bold">✎</button>
+            </div>
+            <div class="mb-2 leading-tight">${slot.students.map(n => `<span class="inline-block bg-white border border-slate-200 text-slate-800 px-1.5 py-0.5 rounded text-[11px] font-bold m-0.5">${n}</span>`).join('')}</div>
+            <button onclick="openJournalModalForSlot('${slotKey}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black py-1.5 px-2 rounded-lg shadow-sm transition">📝 مذكرة الدرس</button>
+          </td>`;
+        }).join('');
+        const satCell = rIdx === 0 ? `<td rowspan="3" class="border border-slate-300 p-2 bg-amber-50 font-black text-amber-900 align-middle">لقاءات تربوية<br/>ودورات تكوينية</td>` : '';
+        return `<tr><td class="border border-slate-300 p-2 bg-slate-100 font-black text-slate-800"><div class="text-blue-900">ص: ${tRow.morning}</div>${tRow.evening ? `<div class="text-indigo-800 mt-1 pt-1 border-t border-slate-300">م: ${tRow.evening}</div>` : ''}</td>${daysCells}${satCell}</tr>`;
+      }).join('');
+    }
+
+    function openEditSlotModal(slotKey) {
+      editingSlotKey = slotKey;
+      const slot = appState.schedule.slots[slotKey] || { group: '', students: [] };
+      editingSlotTempStudents = [...slot.students];
+      const [rIdx, dIdx] = slotKey.split('_').map(Number);
+      document.getElementById('edit-slot-title').textContent = `تعديل حصة يوم ${DAYS_AR[dIdx]} (${appState.schedule.times[rIdx].morning})`;
+      document.getElementById('slot-group-name').value = slot.group || '';
+      document.getElementById('slot-add-student-select').innerHTML = appState.students.map(s => `<option value="${s.name}">${s.name} (${s.grade})</option>`).join('');
+      renderEditingSlotStudents();
+      document.getElementById('edit-slot-modal').classList.remove('hidden');
+    }
+    function renderEditingSlotStudents() {
+      document.getElementById('slot-students-list').innerHTML = editingSlotTempStudents.map((n, i) => `<span class="bg-blue-100 text-blue-900 text-xs font-bold px-2.5 py-1 rounded-lg flex items-center gap-1.5"><span>${n}</span><button onclick="removeStudentFromCurrentSlot(${i})" class="text-rose-600 font-black">&times;</button></span>`).join('');
+    }
+    function addStudentToCurrentSlot() { const n = document.getElementById('slot-add-student-select').value; if (n && !editingSlotTempStudents.includes(n)) { editingSlotTempStudents.push(n); renderEditingSlotStudents(); } }
+    function removeStudentFromCurrentSlot(i) { editingSlotTempStudents.splice(i, 1); renderEditingSlotStudents(); }
+    function saveEditedSlot() {
+      const g = document.getElementById('slot-group-name').value.trim();
+      appState.schedule.slots[editingSlotKey] = { group: g, students: g ? editingSlotTempStudents : [] };
+      saveAppState(); closeModal('edit-slot-modal'); renderWeeklySchedule(); showToast('تم تحديث الحصة بنجاح');
+    }
+    function openEditTimesModal() {
+      document.getElementById('edit-times-fields').innerHTML = appState.schedule.times.map((t, i) => `<div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2"><div class="font-black text-slate-800">الصف الزمني ${i + 1}:</div><div class="grid grid-cols-2 gap-2"><div><label class="block text-[11px] font-bold text-slate-500">صباحاً:</label><input id="time-m-${i}" type="text" value="${t.morning}" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></div><div><label class="block text-[11px] font-bold text-slate-500">مساءً:</label><input id="time-e-${i}" type="text" value="${t.evening}" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1.5 font-bold" /></div></div></div>`).join('');
+      document.getElementById('edit-times-modal').classList.remove('hidden');
+    }
+    function saveScheduleTimes() {
+      appState.schedule.times.forEach((t, i) => { t.morning = document.getElementById(`time-m-${i}`).value.trim(); t.evening = document.getElementById(`time-e-${i}`).value.trim(); });
+      saveAppState(); closeModal('edit-times-modal'); renderWeeklySchedule(); showToast('تم تحديث التوقيت الزمني');
+    }
+
+    function printScheduleOnly() {
+      const sched = appState.schedule;
+      const rows = sched.times.map((tRow, rIdx) => {
+        const tds = DAYS_AR.map((_, dIdx) => {
+          const s = sched.slots[`${rIdx}_${dIdx}`] || { group: '', students: [] };
+          return s.group ? `<td><strong>${s.group}</strong><br/><span style="font-size:11px;">${s.students.join(' • ')}</span></td>` : `<td>-</td>`;
+        }).join('');
+        return `<tr><td><strong>ص: ${tRow.morning}</strong>${tRow.evening ? `<br/>م: ${tRow.evening}` : ''}</td>${tds}${rIdx === 0 ? `<td rowspan="3"><strong>لقاءات تربوية<br/>ودورات تكوينية</strong></td>` : ''}</tr>`;
+      }).join('');
+      openPrintWindow(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>جدول الحصص الأسبوعي</title><style>body{font-family:'Tajawal',Arial,sans-serif;padding:20px} table{width:100%;border-collapse:collapse;text-align:center;margin-top:12px} th,td{border:1px solid #334155;padding:8px;font-size:12px} th{background:#1e293b;color:#fff}</style></head><body><h3 style="text-align:center;margin:0;color:#1e3a8a;">${OFFICIAL_MINISTRY_HEADER}</h3><h2 style="text-align:center;margin:6px 0;">جدول الحصص الأسبوعي - قاعة الموارد للتأهيل والدعم (مدرسة الشريف الإدريسي)</h2><p style="text-align:center;margin:0;">الأستاذ: فيصل المرابطي • السنة الدراسية: 2026 / 2027</p><table><thead><tr><th>التوقيت</th><th>الإثنين</th><th>الثلاثاء</th><th>الأربعاء</th><th>الخميس</th><th>الجمعة</th><th>السبت</th></tr></thead><tbody>${rows}</tbody></table><div style="margin-top:25px;display:flex;justify-content:space-between;"><span>الأستاذ: فيصل المرابطي</span><span>السيد المدير:</span><span>السيد المفتش:</span></div></body></html>`);
+    }
+
+    function openJournalModalForSlot(slotKey) {
+      editingJournalEntryId = null;
+      const slot = appState.schedule.slots[slotKey];
+      if (!slot || !slot.students.length) { showToast('لا يوجد تلاميذ مسجلون في هذه المجموعة'); return; }
+      currentJournalSlotKey = slotKey;
+      currentJournalGroupName = slot.group;
+      currentJournalSlotStudents = [...slot.students];
+      activeJournalStudentIdx = 0;
+      const [rIdx, dIdx] = slotKey.split('_').map(Number);
+      document.getElementById('journal-modal-title').textContent = `${slot.group} • يوم ${DAYS_AR[dIdx]} (${appState.schedule.times[rIdx].morning})`;
+      document.getElementById('journal-date-input').value = new Date().toISOString().split('T')[0];
+
+      draftGroupLessons = {};
+      const axes = getAllFlattenedAxes();
+      currentJournalSlotStudents.forEach(sName => {
+        const defaultDomain = axes[0].id;
+        const firstAct = ACTIVITIES_DB.find(a => a.domainId === defaultDomain) || ACTIVITIES_DB[0];
+        draftGroupLessons[sName] = { status: 'حاضر', domainId: defaultDomain, activityId: firstAct.id, goal: `تنمية مهارات التلميذ(ة): ${firstAct.title}`, steps: `التهيئة: ${firstAct.prep} | التطبيق: ${firstAct.guided}`, evaluation: 'استجابة إيجابية وتفاعل جيد.' };
+      });
+      document.getElementById('journal-domain-select').innerHTML = axes.map(a => `<option value="${a.id}">${a.title}</option>`).join('');
+      renderJournalStudentPills(); loadActiveStudentDraftIntoForm();
+      document.getElementById('journal-entry-modal').classList.remove('hidden');
+    }
+
+    function editJournalEntry(entryId) {
+      const entry = appState.dailyJournal.find(e => e.id === entryId);
+      if (!entry) return;
+      editingJournalEntryId = entryId;
+      currentJournalGroupName = entry.groupName;
+      currentJournalSlotStudents = entry.lessons.map(l => l.studentName);
+      activeJournalStudentIdx = 0;
+      document.getElementById('journal-modal-title').textContent = `تعديل مذكرة: ${entry.groupName} (${entry.dayName} ${entry.date})`;
+      document.getElementById('journal-date-input').value = entry.date;
+      draftGroupLessons = {};
+      entry.lessons.forEach(l => {
+        draftGroupLessons[l.studentName] = { status: l.status, domainId: l.domainId, activityId: l.activityId, goal: l.goal, steps: l.steps, evaluation: l.evaluation };
+      });
+      document.getElementById('journal-domain-select').innerHTML = getAllFlattenedAxes().map(a => `<option value="${a.id}">${a.title}</option>`).join('');
+      renderJournalStudentPills(); loadActiveStudentDraftIntoForm();
+      document.getElementById('journal-entry-modal').classList.remove('hidden');
+    }
+
+    function renderJournalStudentPills() {
+      document.getElementById('journal-students-pills').innerHTML = currentJournalSlotStudents.map((n, i) => `<button onclick="selectJournalStudentTab(${i})" class="px-3.5 py-2 rounded-xl text-xs font-black transition flex items-center gap-1.5 ${i === activeJournalStudentIdx ? 'bg-blue-700 text-white shadow' : 'bg-slate-100 hover:bg-slate-200 text-slate-800'}"><span>${draftGroupLessons[n].status === 'غائب' ? '❌' : '✅'}</span><span>${n}</span></button>`).join('');
+    }
+    function selectJournalStudentTab(i) { activeJournalStudentIdx = i; renderJournalStudentPills(); loadActiveStudentDraftIntoForm(); }
+    function loadActiveStudentDraftIntoForm() {
+      const n = currentJournalSlotStudents[activeJournalStudentIdx];
+      const d = draftGroupLessons[n];
+      document.getElementById('journal-active-student-name').textContent = n;
+      document.getElementById('journal-student-status').value = d.status;
+      document.getElementById('journal-domain-select').value = d.domainId;
+      document.getElementById('journal-activity-select').innerHTML = ACTIVITIES_DB.filter(a => a.domainId === d.domainId).map(a => `<option value="${a.id}" ${a.id === d.activityId ? 'selected' : ''}>${a.title}</option>`).join('');
+      document.getElementById('journal-goal-input').value = d.goal;
+      document.getElementById('journal-steps-input').value = d.steps;
+      document.getElementById('journal-eval-input').value = d.evaluation;
+    }
+    function onJournalDomainChange(newDom) {
+      const n = currentJournalSlotStudents[activeJournalStudentIdx];
+      const d = draftGroupLessons[n]; d.domainId = newDom;
+      const firstAct = ACTIVITIES_DB.find(a => a.domainId === newDom);
+      if (firstAct) { d.activityId = firstAct.id; d.goal = `تحقيق كفايات النشاط: ${firstAct.title}`; d.steps = `التهيئة: ${firstAct.prep} | التطبيق: ${firstAct.guided}`; }
+      loadActiveStudentDraftIntoForm();
+    }
+    function onJournalActivityChange(newAct) {
+      const n = currentJournalSlotStudents[activeJournalStudentIdx];
+      const d = draftGroupLessons[n]; d.activityId = newAct;
+      const act = ACTIVITIES_DB.find(a => a.id === newAct);
+      if (act) { d.goal = `تطبيق نشاط: ${act.title}`; d.steps = `التهيئة: ${act.prep} | النمذجة: ${act.model}`; document.getElementById('journal-goal-input').value = d.goal; document.getElementById('journal-steps-input').value = d.steps; }
+    }
+    function saveCurrentJournalDraftField(field, val) {
+      draftGroupLessons[currentJournalSlotStudents[activeJournalStudentIdx]][field] = val;
+      if (field === 'status') renderJournalStudentPills();
+    }
+    function applyCurrentStudentLessonToAllGroup() {
+      const src = draftGroupLessons[currentJournalSlotStudents[activeJournalStudentIdx]];
+      currentJournalSlotStudents.forEach(n => { draftGroupLessons[n] = { ...draftGroupLessons[n], domainId: src.domainId, activityId: src.activityId, goal: src.goal, steps: src.steps, evaluation: src.evaluation }; });
+      renderJournalStudentPills(); showToast('تم تعميم نفس الدرس على جميع تلاميذ المجموعة');
+    }
+
+    function saveGroupJournalEntry() {
+      const dateVal = document.getElementById('journal-date-input').value || new Date().toISOString().split('T')[0];
+      const axes = getAllFlattenedAxes();
+      const lessonsArray = currentJournalSlotStudents.map(sName => {
+        const d = draftGroupLessons[sName];
+        const ax = axes.find(a => a.id === d.domainId);
+        const act = ACTIVITIES_DB.find(a => a.id === d.activityId);
+        return { studentName: sName, status: d.status, domainId: d.domainId, domainTitle: ax ? ax.title : d.domainId, activityId: d.activityId, activityTitle: act ? act.title : '', goal: d.goal, steps: d.steps, evaluation: d.evaluation };
+      });
+      if (editingJournalEntryId) {
+        const entry = appState.dailyJournal.find(e => e.id === editingJournalEntryId);
+        if (entry) { entry.date = dateVal; entry.lessons = lessonsArray; }
+        showToast('تم تعديل المذكرة اليومية بنجاح');
+      } else {
+        const [rIdx, dIdx] = currentJournalSlotKey.split('_').map(Number);
+        appState.dailyJournal.unshift({ id: 'JRN_' + Date.now(), date: dateVal, dayName: DAYS_AR[dIdx], timeStr: appState.schedule.times[rIdx].morning, groupName: currentJournalGroupName, lessons: lessonsArray });
+        showToast('تم حفظ المذكرة الموحدة للمجموعة بنجاح');
+      }
+      saveAppState(); closeModal('journal-entry-modal'); renderDailyJournalList(); loadStudentIntoUI(appState.currentStudentId);
+    }
+
+    function renderDailyJournalList() {
+      const filterGroup = document.getElementById('journal-group-filter').value;
+      const entries = filterGroup === 'all' ? appState.dailyJournal : appState.dailyJournal.filter(e => e.groupName === filterGroup);
+      const container = document.getElementById('daily-journal-list');
+      if (!entries.length) { container.innerHTML = `<div class="bg-slate-50 rounded-2xl p-6 text-center text-xs font-bold text-slate-500 border border-slate-200">لا توجد مذكرات دروس مسجلة بعد.</div>`; return; }
+      container.innerHTML = entries.map(entry => `
+        <div class="border border-slate-300 rounded-2xl overflow-hidden shadow-sm avoid-break">
+          <div class="bg-slate-800 text-white px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2"><span class="bg-amber-400 text-slate-950 font-black px-2.5 py-0.5 rounded-md">${entry.groupName}</span><span class="font-bold">📅 ${entry.dayName} ${entry.date}</span><span class="text-slate-300">⏰ ${entry.timeStr}</span></div>
+            <div class="flex items-center gap-3">
+              <button onclick="editJournalEntry('${entry.id}')" class="text-amber-300 hover:text-amber-100 font-bold">✎ تعديل</button>
+              <button onclick="deleteJournalEntry('${entry.id}')" class="text-rose-300 hover:text-rose-100 font-bold">🗑️ حذف</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-xs text-right"><thead class="bg-slate-100 text-slate-700 font-black border-b border-slate-300"><tr><th class="p-2">المتعلم(ة)</th><th class="p-2 text-center">الحضور</th><th class="p-2">المجال</th><th class="p-2">النشاط</th><th class="p-2">الهدف</th><th class="p-2">التقويم</th></tr></thead>
+          <tbody>${entry.lessons.map(l => `<tr class="border-b border-slate-200 ${l.status === 'غائب' ? 'bg-rose-50/50 text-slate-400' : 'bg-white'}"><td class="p-2 font-black text-slate-800">${l.studentName}</td><td class="p-2 text-center font-bold ${l.status === 'حاضر' ? 'text-emerald-700' : 'text-rose-600'}">${l.status}</td><td class="p-2 font-bold text-blue-800">${l.domainTitle}</td><td class="p-2 font-bold text-slate-800">${l.activityTitle}</td><td class="p-2 text-slate-700">${l.goal}</td><td class="p-2 text-slate-600">${l.evaluation}</td></tr>`).join('')}</tbody></table></div>
+        </div>`).join('');
+    }
+
+    function deleteJournalEntry(id) {
+      if (!confirm('حذف هذه البطاقة من المذكرة اليومية؟')) return;
+      appState.dailyJournal = appState.dailyJournal.filter(e => e.id !== id);
+      saveAppState(); renderDailyJournalList(); loadStudentIntoUI(appState.currentStudentId); showToast('تم حذف البطاقة');
+    }
+
+    function printDailyJournalOnly() {
+      const filterGroup = document.getElementById('journal-group-filter').value;
+      const entries = filterGroup === 'all' ? appState.dailyJournal : appState.dailyJournal.filter(e => e.groupName === filterGroup);
+      const blocks = entries.map(entry => `<div style="margin-bottom:18px;border:1px solid #334155;border-radius:8px;overflow:hidden;page-break-inside:avoid;"><div style="background:#1e3a8a;color:#fff;padding:8px;font-weight:bold;font-size:13px;">${entry.groupName} | التاريخ: ${entry.dayName} ${entry.date} | التوقيت: ${entry.timeStr}</div><table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#f1f5f9;"><th>المتعلم(ة)</th><th>الحضور</th><th>المجال</th><th>النشاط</th><th>الهدف</th><th>سير الدرس</th><th>التقويم</th></tr></thead><tbody>${entry.lessons.map(l => `<tr><td><strong>${l.studentName}</strong></td><td style="text-align:center;">${l.status}</td><td>${l.domainTitle}</td><td>${l.activityTitle}</td><td>${l.goal}</td><td>${l.steps}</td><td>${l.evaluation}</td></tr>`).join('')}</tbody></table></div>`).join('');
+      openPrintWindow(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>المذكرة اليومية</title><style>body{font-family:'Tajawal',Arial,sans-serif;padding:20px} th,td{border:1px solid #64748b;padding:6px;text-align:right}</style></head><body><h4 style="text-align:center;margin:0;color:#1e3a8a;">${OFFICIAL_MINISTRY_HEADER}</h4><h2 style="text-align:center;color:#047857;">المذكرة اليومية لقاعة الموارد للتأهيل والدعم - مدرسة الشريف الإدريسي</h2>${blocks || '<p style="text-align:center;">لا توجد دروس مسجلة حالياً.</p>'}</body></html>`);
+    }
+
+    // ================= القسم 6: المشروع البيداغوجي الفردي (PPI) =================
+    function getStudentJournalEntries(studentName) {
+      const result = [];
+      appState.dailyJournal.forEach(entry => {
+        const l = entry.lessons.find(x => x.studentName === studentName);
+        if (l) result.push({ date: entry.date, dayName: entry.dayName, groupName: entry.groupName, ...l });
+      });
+      return result;
+    }
+
+    function renderPPITab() {
+      const st = getCurrentStudent();
+      const profile = getCurrentProfile();
+      const preStats = computeStudentStats(profile, 'scores');
+      const postStats = computeStudentStats(profile, 'postScores');
+      const goals = getGeneratedGoalsForProfile(profile);
+      const studentJournal = getStudentJournalEntries(st.name);
+      const att = getStudentAttendance(st.name);
+
+      document.getElementById('ppi-header-name').textContent = `${st.name} (${st.massar})`;
+      const strengths = [], weaknesses = [];
+      getAllFlattenedAxes().forEach(ax => {
+        ax.indicators.forEach((ind, idx) => {
+          const s = profile.scores[`${ax.id}_${idx}`];
+          if (s === 2) strengths.push({ domain: ax.shortTitle, text: ind, isFrench: ax.isFrench });
+          else if (s === 0 || s === 1) weaknesses.push({ domain: ax.shortTitle, text: ind, priority: s, isFrench: ax.isFrench });
+        });
+      });
+
+      document.getElementById('ppi-strengths-count').textContent = strengths.length;
+      document.getElementById('ppi-strengths-list').innerHTML = strengths.length ? strengths.map(i => `<div class="bg-emerald-50/70 p-2 rounded-xl border border-emerald-100"><span class="font-black text-emerald-800">[${i.domain}]</span> <span dir="${i.isFrench ? 'ltr' : 'rtl'}">${i.text}</span></div>`).join('') : '<p class="text-slate-400">لم تُسجل مؤشرات مكتسبة بعد.</p>';
+      document.getElementById('ppi-weaknesses-count').textContent = weaknesses.length;
+      document.getElementById('ppi-weaknesses-list').innerHTML = weaknesses.length ? weaknesses.map(i => `<div class="bg-rose-50/70 p-2 rounded-xl border border-rose-100"><span class="font-black ${i.priority === 0 ? 'text-rose-700' : 'text-amber-700'}">[${i.domain}]</span> <span dir="${i.isFrench ? 'ltr' : 'rtl'}">${i.text}</span></div>`).join('') : '<p class="text-slate-400">لا توجد نقاط ضعف مسجلة.</p>';
+
+      const masteredGoals = goals.filter(g => profile.monthlyTracking[g.id]?.status === 'متقن').length;
+      const partialGoals = goals.filter(g => profile.monthlyTracking[g.id]?.status === 'تحسن جزئي').length;
+      const growthBonus = goals.length > 0 ? Math.round(((masteredGoals + partialGoals * 0.5) / goals.length) * 35) + Math.min(15, att.present * 2) : Math.min(20, att.present * 3);
+
+      document.getElementById('ppi-kpi-initial').textContent = `${preStats.overallPct}% / ${postStats.overallPct}%`;
+      document.getElementById('ppi-kpi-sessions').textContent = `${att.present} / ${att.absent}`;
+      document.getElementById('ppi-kpi-mastered').textContent = `${masteredGoals} / ${goals.length}`;
+      document.getElementById('ppi-kpi-growth').textContent = `+${growthBonus}%`;
+      document.getElementById('ppi-activities-total-badge').textContent = `${att.present} نشاط منجز • ${att.absent} غياب`;
+
+      document.getElementById('ppi-weekly-journal-feed').innerHTML = studentJournal.length ? studentJournal.map(j => `<div class="bg-white p-2.5 rounded-xl border border-slate-200"><div class="flex justify-between font-black text-blue-900 mb-0.5"><span>${j.activityTitle}</span><span class="text-slate-400">${j.date}</span></div><div class="text-slate-600"><strong>المجال:</strong> ${j.domainTitle} | <strong>الحضور:</strong> ${j.status}</div><div class="text-slate-700 mt-0.5">${j.evaluation}</div></div>`).join('') : '<p class="text-slate-400 text-center py-4">لم تُسجل حصص بعد.</p>';
+      document.getElementById('ppi-quarterly-feed').innerHTML = ['Q1','Q2','Q3'].map(k => { const q = profile.quarterlyTracking[k] || {}; return `<div class="bg-white p-2.5 rounded-xl border border-slate-200"><div class="flex justify-between font-black text-indigo-900 mb-1"><span>${q.label || k}</span><span>${q.progressPct ? q.progressPct + '%' : '-'}</span></div><p class="text-slate-700 whitespace-pre-line">${q.achievedGoals || 'لم تُجمع حصيلة هذه الفترة بعد.'}</p></div>`; }).join('');
+
+      if (!profile.ppiData.improvementIndicators && !profile.ppiData.conclusions) regenerateSmartPPIInsights(false);
+      else {
+        document.getElementById('ppi-edit-improvement').value = profile.ppiData.improvementIndicators || '';
+        document.getElementById('ppi-edit-conclusions').value = profile.ppiData.conclusions || '';
+        document.getElementById('ppi-edit-teacher-recs').value = profile.ppiData.teacherRecommendations || '';
+        document.getElementById('ppi-edit-family-recs').value = profile.ppiData.familyRecommendations || '';
+      }
+    }
+
+    function regenerateSmartPPIInsights(notify) {
+      const st = getCurrentStudent();
+      const profile = getCurrentProfile();
+      const preStats = computeStudentStats(profile, 'scores');
+      const postStats = computeStudentStats(profile, 'postScores');
+      const goals = getGeneratedGoalsForProfile(profile);
+      const att = getStudentAttendance(st.name);
+      const mastered = goals.filter(g => profile.monthlyTracking[g.id]?.status === 'متقن').length;
+      const sorted = [...preStats.domainStats].sort((a,b) => a.pct - b.pct);
+      const w1 = sorted[0]?.title || 'التواصل واللغة', w2 = sorted[1]?.title || 'ما قبل الأكاديمية', strongest = sorted[sorted.length - 1]?.title || 'الاستقلالية الذاتية';
+
+      profile.ppiData = {
+        improvementIndicators: `• معدل الإتقان القبلي: ${preStats.overallPct}% | معدل الإتقان البعدي: ${postStats.overallPct}%.\n• تميز واضح في مجال "${strongest}".\n• عدد حصص الحضور: ${att.present} (غياب: ${att.absent})، وإتقان ${mastered} من أصل ${goals.length} هدفاً.`,
+        conclusions: `بناءً على التقييم التشخيصي والتتبع المرحلي للمتعلم(ة) (${st.diagnosis} - ${st.severity})، أثبت التدخل الفردي بالوسائل المحسوسة والبطاقات البصرية نجاعته في تقليص التعثرات خاصة في "${w1}" و"${w2}".`,
+        teacherRecommendations: `• اعتماد التلقين البصري وتجزئة المهام.\n• تكثيف الدعم في "${w1}" و"${w2}".\n• تكييف فروض المراقبة المستمرة في القسم الدامج.`,
+        familyRecommendations: `${st.avs === 'نعم' ? '• التنسيق المستمر مع مرافق الحياة المدرسية (AVS).' : '• تعزيز الاستقلالية الذاتية في القسم الدامج.'}\n• مراجعة الأنشطة المصورة 15 دقيقة يومياً في المنزل.`
+      };
+      saveAppState();
+      document.getElementById('ppi-edit-improvement').value = profile.ppiData.improvementIndicators;
+      document.getElementById('ppi-edit-conclusions').value = profile.ppiData.conclusions;
+      document.getElementById('ppi-edit-teacher-recs').value = profile.ppiData.teacherRecommendations;
+      document.getElementById('ppi-edit-family-recs').value = profile.ppiData.familyRecommendations;
+      if (notify) showToast('تم تحديث التحليل الذكي تلقائياً');
+    }
+
+    function savePPIField(field, val) { getCurrentProfile().ppiData[field] = val; saveAppState(); }
+
+    function printFullPPIProject() {
+      const st = getCurrentStudent();
+      const profile = getCurrentProfile();
+      const preStats = computeStudentStats(profile, 'scores');
+      const postStats = computeStudentStats(profile, 'postScores');
+      const goals = getGeneratedGoalsForProfile(profile);
+      const studentJournal = getStudentJournalEntries(st.name);
+      const att = getStudentAttendance(st.name);
+
+      const domainsRows = preStats.domainStats.map((d, i) => `<tr><td><strong>${d.title}</strong></td><td style="text-align:center;">${d.pct}%</td><td style="text-align:center;font-weight:bold;">${postStats.domainStats[i].pct}%</td></tr>`).join('');
+      const goalsRows = goals.map((g, i) => { const tr = profile.monthlyTracking[g.id]; return `<tr><td style="text-align:center;">${i+1}</td><td>${g.domainTitle}</td><td style="${g.isFrench?'direction:ltr;text-align:left;':''}">${g.text}</td><td style="text-align:center;">${tr?tr.sessions.filter(Boolean).length:0}/8</td><td style="text-align:center;font-weight:bold;">${tr?tr.status:'قيد التنفيذ'}</td></tr>`; }).join('');
+      const journalRows = studentJournal.slice(0, 15).map(j => `<tr><td>${j.date}</td><td>${j.groupName}</td><td>${j.domainTitle}</td><td>${j.activityTitle}</td><td>${j.status}</td><td>${j.evaluation}</td></tr>`).join('');
+
+      openPrintWindow(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>PPI - ${st.name}</title>
+      <style>body{font-family:'Tajawal',Arial,sans-serif;padding:22px;color:#0f172a;line-height:1.5} h2,h3{color:#1e3a8a;margin:12px 0 6px} table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:11.5px;page-break-inside:avoid} tr{page-break-inside:avoid} th,td{border:1px solid #475569;padding:6px} th{background:#1e3a8a;color:#fff} .section-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;background:#f8fafc;font-size:12px;white-space:pre-line;page-break-inside:avoid}</style></head>
+      <body>
+        <div style="text-align:center;border-bottom:3px solid #1e3a8a;padding-bottom:10px;margin-bottom:12px;">
+          <p style="margin:0;font-weight:bold;color:#1e3a8a;">${OFFICIAL_MINISTRY_HEADER}</p>
+          <p style="margin:2px 0;">الأكاديمية الجهوية لجهة طنجة تطوان الحسيمة • المديرية الإقليمية طنجة أصيلة</p>
+          <p style="margin:2px 0;">قاعة الموارد للتأهيل والدعم - مدرسة الشريف الإدريسي</p>
+          <h1 style="margin:8px 0 0;font-size:20px;color:#047857;">المشروع البيداغوجي الفردي (PPI)</h1>
+        </div>
+        <h3>1. المعطيات الإدارية والتربوية</h3>
+        <table><tr><th>الاسم الكامل</th><td><strong>${st.name}</strong></td><th>رقم مسار</th><td><strong>${st.massar}</strong></td></tr><tr><th>المؤسسة الدامجة</th><td>${st.school}</td><th>المستوى</th><td>${st.grade}</td></tr><tr><th>التشخيص</th><td>${st.diagnosis}</td><th>الدرجة / AVS / الحضور</th><td>${st.severity} / AVS: ${st.avs} / حضور: ${att.present} - غياب: ${att.absent}</td></tr></table>
+        <h3>2. مقارنة نتائج التقييم القبلي (${preStats.overallPct}%) والبعدي (${postStats.overallPct}%)</h3>
+        <table><thead><tr><th>المجال التربوي</th><th>التقييم القبلي</th><th>التقييم البعدي</th></tr></thead><tbody>${domainsRows}</tbody></table>
+        <h3>3. الأهداف الإجرائية والتتبع الشهري</h3>
+        <table><thead><tr><th>ر.ت</th><th>المجال</th><th>الهدف الإجرائي</th><th>الحصص</th><th>الوضعية</th></tr></thead><tbody>${goalsRows || '<tr><td colspan="5" style="text-align:center;">لا توجد أهداف</td></tr>'}</tbody></table>
+        <h3>4. سجل الأنشطة المنجزة والحضور</h3>
+        <table><thead><tr><th>التاريخ</th><th>المجموعة</th><th>المجال</th><th>النشاط</th><th>الحضور</th><th>التقويم</th></tr></thead><tbody>${journalRows || '<tr><td colspan="6" style="text-align:center;">لا توجد حصص</td></tr>'}</tbody></table>
+        <h3>5. مؤشرات التحسن والخلاصات والتوصيات</h3>
+        <div class="section-box"><strong>أ. مؤشرات التحسن:</strong>\n${profile.ppiData.improvementIndicators || ''}</div>
+        <div class="section-box"><strong>ب. الخلاصة الإجمالية:</strong>\n${profile.ppiData.conclusions || ''}</div>
+        <div class="section-box"><strong>ج. توصيات قاعة الموارد والفصل الدامج:</strong>\n${profile.ppiData.teacherRecommendations || ''}</div>
+        <div class="section-box"><strong>د. توصيات الأسرة ومرافق الحياة المدرسية (AVS):</strong>\n${profile.ppiData.familyRecommendations || ''}</div>
+        <div style="margin-top:28px;display:flex;justify-content:space-between;font-weight:bold;font-size:12px;"><span>مشرف قاعة الموارد: ذ. فيصل المرابطي</span><span>أستاذ(ة) القسم الدامج:</span><span>السيد(ة) المدير(ة):</span></div>
+      </body></html>`);
+    }
+
+    function openPrintWindow(htmlContent) {
+      const win = window.open('', '_blank');
+      if (!win) { showToast('يرجى السماح بالنوافذ المنبثقة للطباعة'); return; }
+      win.document.open(); win.document.write(htmlContent); win.document.close(); win.focus();
+      setTimeout(() => win.print(), 400);
+    }
+  </script>
+</body>
+</html>
